@@ -41,6 +41,7 @@ function start(){
   screen.innerHTML='';$('gifts').hidden=true;
   add('div','★','star');add('h1','Різдвяна вікторина');
   add('p',(TEST?'Тестовий режим: будь-яка відповідь правильна. ':'')+'Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
+  add('p','🎁 А наприкінці на вас чекає подарунок: різдвяна пісня!','hint');
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||'';
   [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
 }
