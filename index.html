@@ -89,7 +89,7 @@ $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 �
 start();
 
 // Фон: зорі, Вифлеємська зоря, місто і сніг
-const cv=$('sky'),c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('sky'),c=cv.getContext('2d');
 let W,H,stars,flakes;
 const many=(n,f)=>Array.from({length:n},f),R=Math.random;
 function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;
@@ -100,20 +100,20 @@ const town=[[0,.14,45],[.13,.11,70,1],[.23,.16,38],[.38,.1,58],[.47,.18,34,1],[.
 function draw(t){
   t/=1000;c.clearRect(0,0,W,H);
   c.fillStyle='#fff';
-  stars.forEach(([x,y,r,p])=>{c.globalAlpha=.55+.45*Math.sin(t*1.5+p);c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  stars.forEach(([x,y,r,p])=>{c.globalAlpha=.5+.5*Math.sin(t*3+p);c.beginPath();c.arc(x,y,r,0,7);c.fill()});
   c.globalAlpha=.8+.2*Math.sin(t);
   const sx=W*.14,sy=70;c.strokeStyle=c.fillStyle='#ffd36b';c.shadowColor='#ffd36b';c.shadowBlur=20;c.lineWidth=2;
-  c.beginPath();c.moveTo(sx-22,sy);c.lineTo(sx+22,sy);c.moveTo(sx,sy-22);c.lineTo(sx,sy+55);c.stroke();
+  c.beginPath();c.moveTo(sx-22,sy);c.lineTo(sx+22,sy);c.moveTo(sx,sy-22);c.lineTo(sx,sy+55);c.moveTo(sx-13,sy-13);c.lineTo(sx+13,sy+13);c.moveTo(sx+13,sy-13);c.lineTo(sx-13,sy+13);c.stroke();
   c.beginPath();c.arc(sx,sy,6,0,7);c.fill();c.shadowBlur=0;c.globalAlpha=1;
   town.forEach(([x,w,h,dome],n)=>{const px=x*W,pw=w*W;c.fillStyle='#050b1c';
     c.fillRect(px,H-h,pw,h);
     if(dome){c.beginPath();c.arc(px+pw/2,H-h,pw*.35,Math.PI,0);c.fill()}
     c.fillStyle='#ffc14d';c.globalAlpha=.75+.25*Math.sin(t*2+n);c.fillRect(px+pw*.4,H-h*.6,6,9);c.globalAlpha=1});
   c.fillStyle='#fff';c.globalAlpha=.85;
-  flakes.forEach(f=>{if(!still){f[1]+=f[2]*.35;f[0]+=Math.sin(t+f[3])*.3;if(f[1]>H){f[1]=-5;f[0]=R()*W}}
+  flakes.forEach(f=>{{f[1]+=f[2]*.35;f[0]+=Math.sin(t+f[3])*.3;if(f[1]>H){f[1]=-5;f[0]=R()*W}}
     c.beginPath();c.arc(f[0],f[1],f[2],0,7);c.fill()});
   c.globalAlpha=1;
-  if(!still)requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
-addEventListener('resize',()=>{size();if(still)draw(0)});size();draw(0);
+addEventListener('resize',size);size();draw(0);
 </script></body></html>
