@@ -102,19 +102,19 @@ function gifts(limit){
       have===SONGS.length?'Вітаємо! Уся різдвяна колекція ваша. Поділіться радістю з друзями!':
       left?`Можна обрати пісень: ${left}`:
       limit?'🎄 Бонус: зіграйте ще раз і оберіть наступну пісню!':
-      owned().length?'Наберіть половину балів, щоб обрати нову пісню.':'Слухайте по 30 секунд. Щоб обрати пісню, наберіть половину балів.');
+      owned().length?'Наберіть половину балів, щоб обрати нову пісню.':'Слухайте по 40 секунд. Щоб обрати пісню, наберіть половину балів.');
   };
   SONGS.forEach(song=>{
     const box=add('div','','song',root), mine=had.includes(song.f);
     add('p',(mine?'✔ Вже у вас: ':'♪ ')+song.t,'',box);
     const au=add('audio','','',box);au.preload='metadata';
     ['opus','mp3'].forEach(ext=>add('source','','',au).src=`../music/${song.f}.${ext}`);
-    const listen=add('button','▶ Послухати 30 с','',box), pick=add('button','Обрати','main',box);
+    const listen=add('button','▶ Послухати 40 с','',box), pick=add('button','Обрати','main',box);
     const row={pick,listen,au,open:false};rows.push(row);
     listen.onclick=()=>{if(au.paused){rows.forEach(r=>r.au.pause());bg.pause();au.currentTime=0;au.play().catch(()=>{})}else au.pause()};
     au.onplay=()=>listen.textContent='Зупинити';
-    au.onpause=()=>listen.textContent='▶ Послухати 30 с';
-    au.ontimeupdate=()=>{if(!row.open&&au.currentTime>=30)au.pause()};
+    au.onpause=()=>listen.textContent='▶ Послухати 40 с';
+    au.ontimeupdate=()=>{if(!row.open&&au.currentTime>=40)au.pause()};
     au.lastChild.onerror=()=>{listen.hidden=pick.hidden=true;add('p','Пісню поки не додано.','',box)};
     const unlock=()=>{
       row.open=true;listen.hidden=pick.hidden=true;box.classList.remove('off');au.controls=true;
