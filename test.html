@@ -1,1 +1,50 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.html?test&gifts">
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перевірка файлів</title>
+<style>body{max-width:32rem;margin:auto;padding:1rem;font:16px/1.5 sans-serif}section{border-top:1px solid #999;padding:.6rem 0}audio{width:100%}</style>
+</head><body>
+<h2>Перевірка файлів вікторини</h2>
+<div id="out"></div>
+<script src="questions.js"></script>
+<script src="songs.js"></script>
+<script>
+const out=document.getElementById('out');
+function add(tag,text,parent=out){const e=document.createElement(tag);e.textContent=text||'';parent.append(e);return e}
+add('p',typeof QUESTIONS==='undefined'?'❌ questions.js не завантажився: перевірте коми та дужки':`✅ Питань: ${QUESTIONS.length}`);
+const list=typeof SONGS==='undefined'?[]:SONGS;
+add('p',list.length?`✅ Пісень у списку: ${list.length}`:'❌ songs.js не завантажився: перевірте коми та дужки');
+[{t:'Фонова музика',f:'fon'},...list].forEach(song=>{
+  const box=add('section');add('b',song.t,box);
+  const status=add('div','⏳ Перевіряю…',box), au=add('audio','',box);
+  au.controls=true;au.preload='metadata';
+  au.onloadedmetadata=()=>{
+    const file=decodeURIComponent(au.currentSrc.split('/').pop());
+    status.textContent=`✅ ${file}, ${Math.floor(au.duration/60)}:${String(Math.floor(au.duration%60)).padStart(2,'0')}`;
+    const a=add('a','⬇ Завантажити',box);a.href=au.currentSrc;a.download='';
+  };
+  au.onplay=()=>document.querySelectorAll('audio').forEach(x=>x!==au&&x.pause());
+  ['opus','mp3'].forEach(ext=>add('source','',au).src=`music/${song.f}.${ext}`);
+  au.lastChild.onerror=()=>{status.textContent=`❌ Немає файлу music/${song.f}.opus (або .mp3), чи телефон не підтримує формат`;au.hidden=true};
+});
+
+// автоперевірка та список усіх питань
+const qs=typeof QUESTIONS==='undefined'?[]:QUESTIONS, seen=new Set(), bad=[];
+qs.forEach((x,i)=>{
+  const e=[], a=(x.a||[]).map(t=>t.trim().toLowerCase());
+  if(a.length!==4)e.push('не 4 варіанти');
+  if(new Set(a).size!==a.length)e.push('однакові варіанти');
+  if(a.includes(''))e.push('порожній варіант');
+  if(!x.q?.trim())e.push('немає питання');else if(seen.has(x.q.trim()))e.push('питання повторюється');else seen.add(x.q.trim());
+  if(!x.h?.trim())e.push('немає підказки');
+  if(!x.r?.trim())e.push('немає вірша');
+  if(e.length)bad.push(`Питання ${i+1}: ${e.join(', ')}`);
+});
+add('h3','Автоперевірка');
+if(qs.length)(bad.length?bad.map(t=>'❌ '+t):['✅ Помилок оформлення не знайдено']).forEach(t=>add('div',t));
+add('h3','Усі питання (зеленим: відповідь, яку гра вважає правильною)');
+qs.forEach((x,i)=>{
+  const box=add('section');add('b',`${i+1}. ${x.q}`,box);
+  (x.a||[]).forEach((t,n)=>{const d=add('div',(n?'• ':'✔ ')+t,box);if(!n)d.style.cssText='color:green;font-weight:bold'});
+  add('small',`Підказка: ${x.h} (${x.r})`,box);
+});
+</script></body></html>

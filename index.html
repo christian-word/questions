@@ -38,15 +38,13 @@ button{background:#14284bcc}
 const $=id=>document.getElementById(id), screen=$('screen'), bg=$('bg');
 bg.volume=.25;
 let list,i,score,name,used;
-const TEST=location.search.includes('test');
 const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
 function add(tag,text,cls,parent=screen){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
 function start(){
   screen.innerHTML='';$('gifts').hidden=true;
   add('div','','star',add('div','','glow'));add('h1','Різдвяна вікторина');
-  add('p',(TEST?'Тестовий режим: будь-яка відповідь правильна. ':'')+'Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
+  add('p','Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
   add('p','🎁 А наприкінці на вас чекає подарунок: різдвяна пісня на ваш вибір!','hint');
-  if(TEST){const r=add('button','Скинути позначки');r.onclick=()=>{try{localStorage.removeItem('gifts-test');localStorage.removeItem('gifts-test-limit')}catch{}r.textContent='✅ Позначки скинуто'}}
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||'';
   [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
 }
@@ -59,8 +57,8 @@ function show(){
   hb.onclick=()=>{used=true;hb.disabled=true;hb.textContent='💡 '+x.h};
 }
 function answer(b,t,btns,hb){
-  const x=list[i], right=TEST||t===x.a[0];
-  btns.forEach(e=>{e.disabled=true;if(e.textContent===(TEST?t:x.a[0]))e.className='ok'});
+  const x=list[i], right=t===x.a[0];
+  btns.forEach(e=>{e.disabled=true;if(e.textContent===x.a[0])e.className='ok'});
   if(right)score+=used?1:2;else b.className='bad';
   hb.hidden=true;
   add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r);
@@ -68,7 +66,7 @@ function answer(b,t,btns,hb){
   n.onclick=()=>++i<list.length?show():finish();
   n.scrollIntoView({block:'nearest'});
 }
-const KEY=TEST?'gifts-test':'gifts';
+const KEY='gifts';
 const owned=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
 const keep=f=>{try{localStorage.setItem(KEY,JSON.stringify([...new Set([...owned(),f])]))}catch{}};
 function gifts(limit){
@@ -117,13 +115,14 @@ function finish(){
   add('div','','star',add('div','','glow'));add('h1',`${name}, з Різдвом Христовим!`);
   add('h2',`Ваш результат: ${score} з ${max}`);
   add('p','«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)');
-  gifts(score>=max*.75?2:1);
+  const n=score>=max*.75?2:1;
+  $('gifts').hidden=true;
+  const g=add('button','🎁 Подарунок','main');
+  const again=add('button','Грати ще раз');again.onclick=start;
+  g.onclick=()=>{g.remove();again.remove();gifts(n)};
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 Без звуку':'🔊 Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
-if(TEST&&location.search.includes('gifts')){
-  try{localStorage.removeItem('gifts-test');localStorage.removeItem('gifts-test-limit')}catch{}
-  name='Тест';list=QUESTIONS.slice(0,20);i=list.length;score=list.length*2;finish();
-}else start();
+start();
 
 // Фон: зорі, Вифлеємська зоря, місто і сніг
 const cv=$('sky'),c=cv.getContext('2d');
