@@ -102,7 +102,7 @@ function gifts(limit){
       have===SONGS.length?'Вітаємо! Уся різдвяна колекція ваша. Поділіться радістю з друзями!':
       left?`Можна обрати пісень: ${left}`:
       limit?'🎄 Бонус: зіграйте ще раз і оберіть наступну пісню!':
-      'Наберіть половину балів, щоб обрати нову пісню.');
+      owned().length?'Наберіть половину балів, щоб обрати нову пісню.':'Слухайте по 30 секунд. Щоб обрати пісню, наберіть половину балів.');
   };
   SONGS.forEach(song=>{
     const box=add('div','','song',root), mine=had.includes(song.f);
@@ -129,7 +129,9 @@ function gifts(limit){
     };
     if(mine)unlock();
   });
-  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=r.listen.disabled=true;r.pick.textContent='Ще попереду';r.pick.parentNode.classList.add('off')})}
+  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=true;r.pick.textContent='Ще попереду';
+    // хто вже обрав пісню: інші закриті до наступного вдалого результату
+    if(owned().length){r.listen.disabled=true;r.pick.parentNode.classList.add('off')}})}
   if(!left)lock();
   tell();
   add('button','Грати ще раз','',root).onclick=()=>{rows.forEach(r=>r.au.pause());start()};
@@ -145,8 +147,7 @@ function finish(){
   $('gifts').hidden=true;
   const has=SONGS.some(x=>owned().includes(x.f));
   if(!n)add('p','Щоб отримати нову пісню, наберіть хоча б половину балів. Спробуйте ще раз!','hint');
-  const g=add('button',n?'Подарунок':'Моя колекція','main gift');
-  if(!n&&!has)g.remove();
+  const g=add('button',n?'Подарунок':has?'Моя колекція':'Послухати пісні','main gift');
   const again=add('button','Грати ще раз');again.onclick=start;
   g.onclick=()=>{g.remove();again.remove();gifts(n)};
 }
