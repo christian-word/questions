@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Різдвяна вікторина</title>
 <meta property="og:title" content="Різдвяна вікторина">
 <meta property="og:description" content="Випадкові питання про народження Ісуса Христа">
 <meta property="og:image" content="https://christian-word.github.io/questions/v2/preview.jpg">
@@ -63,7 +64,7 @@ function start(){
   screen.innerHTML='';$('gifts').hidden=true;
   add('div','','star',add('div','','glow'));add('h1','Різдвяна вікторина');
   add('p','Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
-  add('p','А наприкінці на вас чекає подарунок: різдвяна пісня на ваш вибір!','hint gift');
+  add('p','Наберіть половину балів і оберіть пісню, а за 75% дві. Бонус: грайте ще і зберіть усі різдвяні пісні!','hint gift');
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||load('quiz-name')||'';inp.maxLength=20;
   [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';if(inp.value.trim())save('quiz-name',name);list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
 }
@@ -89,14 +90,20 @@ const KEY='gifts';
 const owned=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
 const keep=f=>{try{localStorage.setItem(KEY,JSON.stringify([...new Set([...owned(),f])]))}catch{}};
 function gifts(limit){
-  // ліміт фіксується з першим вибором: один подарунок на телефон
-  let saved=0;try{saved=+localStorage.getItem(KEY+'-limit')||0}catch{}
+  // limit: скільки нових пісень можна забрати за це проходження
   const root=$('gifts'), had=owned(), rows=[];
-  let left=Math.max(0,(saved||had.length||limit)-had.length);
+  let left=Math.min(limit,SONGS.filter(x=>!had.includes(x.f)).length);
   root.innerHTML='';root.hidden=false;
   add('h2','Оберіть подарунок','gift',root);
   const info=add('p','','hint',root);
-  const tell=()=>info.textContent=left?`Можна обрати пісень: ${left}`:'Ваш вибір зроблено. Завантажте пісню.';
+  const tell=()=>{
+    const have=SONGS.filter(x=>owned().includes(x.f)).length;
+    info.textContent=`Ваша колекція: ${have} з ${SONGS.length}. `+(
+      have===SONGS.length?'Вітаємо! Уся різдвяна колекція ваша. Поділіться радістю з друзями!':
+      left?`Можна обрати пісень: ${left}`:
+      limit?'🎄 Бонус: зіграйте ще раз і оберіть наступну пісню!':
+      'Наберіть половину балів, щоб обрати нову пісню.');
+  };
   SONGS.forEach(song=>{
     const box=add('div','','song',root), mine=had.includes(song.f);
     add('p',(mine?'✔ Вже у вас: ':'♪ ')+song.t,'',box);
@@ -116,15 +123,14 @@ function gifts(limit){
     };
     pick.onclick=()=>{
       if(!pick.dataset.sure){pick.dataset.sure=1;pick.textContent='Точно цю? Натисніть ще раз';return}
-      au.pause();try{if(!saved)localStorage.setItem(KEY+'-limit',saved=limit)}catch{}
+      au.pause();
       keep(song.f);unlock();left--;tell();
       if(!left)lock();
     };
     if(mine)unlock();
   });
-  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=r.listen.disabled=true;r.pick.textContent='Недоступно';r.pick.parentNode.classList.add('off')})}
+  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=r.listen.disabled=true;r.pick.textContent='Ще попереду';r.pick.parentNode.classList.add('off')})}
   if(!left)lock();
-  if(!SONGS.some(x=>!had.includes(x.f)))left=0;
   tell();
   add('button','Грати ще раз','',root).onclick=()=>{rows.forEach(r=>r.au.pause());start()};
 }
@@ -135,9 +141,12 @@ function finish(){
   add('h2',`Ваш результат: ${score} з ${max}`);
   add('p','«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)');
   board(list.length,score);
-  const n=score>=max*.75?2:1;
+  const n=score>=max*.75?2:score>=max*.5?1:0;
   $('gifts').hidden=true;
-  const g=add('button','Подарунок','main gift');
+  const has=SONGS.some(x=>owned().includes(x.f));
+  if(!n)add('p','Щоб отримати нову пісню, наберіть хоча б половину балів. Спробуйте ще раз!','hint');
+  const g=add('button',n?'Подарунок':'Моя колекція','main gift');
+  if(!n&&!has)g.remove();
   const again=add('button','Грати ще раз');again.onclick=start;
   g.onclick=()=>{g.remove();again.remove();gifts(n)};
 }
