@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Різдвяна вікторина</title>
+<style>
+:root{--night:#14284b;--deep:#0c1a36;--snow:#f3f7ff;--gold:#ffd36b;--pine:#2f7d5b;--berry:#b83a4b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--deep),var(--night)) fixed;color:var(--snow);font:18px/1.5 Georgia,serif;text-align:center}
+main{max-width:30rem;margin:auto;padding:1.25rem 1rem 8rem}
+h1{font-size:2.2rem;line-height:1.15;margin:.5rem 0}
+h2{font-size:1.35rem}
+.glow{filter:drop-shadow(0 0 14px var(--gold))}
+.star{width:6rem;height:6rem;margin:0 auto;background:var(--gold)}
+.star{clip-path:polygon(50% 0,56% 35%,79% 21%,65% 44%,100% 50%,65% 56%,79% 79%,56% 65%,50% 100%,44% 65%,21% 79%,35% 56%,0 50%,35% 44%,21% 21%,44% 35%)}
+button,input,.btn{display:block;width:100%;margin:.6rem 0;padding:.85rem;font:inherit;border-radius:12px;border:2px solid #7d93bd;background:transparent;color:inherit;text-decoration:none}
+.main{background:var(--gold);border-color:var(--gold);color:var(--deep);font-weight:bold}
+button.ok{background:var(--pine)}button.bad{background:var(--berry)}
+button:disabled{opacity:1}
+#mute{width:auto;margin:0 0 0 auto;padding:.3rem .7rem}
+.hint{color:var(--gold)}
+audio{width:100%;margin-top:.5rem}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,p{text-shadow:0 1px 4px #000}
+button{background:#14284bcc}
+.song{border-top:1px solid #7d93bd;padding:.5rem 0}.off{opacity:.45}button:disabled.main{opacity:.7}
+.gift::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:.4em;vertical-align:-.15em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d8344c' d='M2 8h16v11H2zM1 5h18v4H1z'/%3E%3Cpath fill='none' stroke='%23ffd36b' stroke-width='2' d='M10 5v14M10 5C5 5 4 1 7 1s3 4 3 4 0-4 3-4 2 4-3 4'/%3E%3C/svg%3E") center/contain no-repeat}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="sky"></canvas>
+<main>
+<button id="mute">♪ Звук</button>
+<div id="screen"></div>
+<section id="gifts" hidden></section>
+</main>
+<audio id="bg" loop preload="none"><source src="../music/fon.opus"><source src="../music/fon.mp3"></audio>
+<script src="../questions.js"></script>
+<script src="../songs.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id), screen=$('screen'), bg=$('bg');
+bg.volume=.25;
+let list,i,score,name,used;
+const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
+function add(tag,text,cls,parent=screen){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
+function load(k){try{return localStorage.getItem(k)}catch{return null}}
+function save(k,v){try{localStorage.setItem(k,v)}catch{}}
+let id=load('quiz-id');
+if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save('quiz-id',id)}
+async function board(total,points){
+  if(!API_URL)return;
+  const box=add('div');add('h2','Таблиця результатів: '+total+' питань','',box);
+  const info=add('p','Завантаження…','',box);
+  try{
+    const d=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({id,name,score:points,total})})).json();
+    info.textContent=`Ваше місце: ${d.place} з ${d.count}. Зараховано першу спробу: ${d.score} б.`;
+    d.top.forEach((r,n)=>add('div',`${n+1}. ${r.name}: ${r.score}${r.me?' (ви)':''}`,r.me?'hint':'',box));
+  }catch{info.textContent='Таблиця зараз недоступна.'}
+}
+function start(){
+  screen.innerHTML='';$('gifts').hidden=true;
+  add('div','','star',add('div','','glow'));add('h1','Різдвяна вікторина');
+  add('p','Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
+  add('p','А наприкінці на вас чекає подарунок: різдвяна пісня на ваш вибір!','hint gift');
+  const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||load('quiz-name')||'';inp.maxLength=20;
+  [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';if(inp.value.trim())save('quiz-name',name);list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
+}
+function show(){
+  const x=list[i];used=false;screen.innerHTML='';scrollTo(0,0);
+  add('p',`Питання ${i+1} з ${list.length}. Балів: ${score}`);
+  add('h2',x.q);
+  const btns=mix(x.a).map(t=>{const b=add('button',t);b.onclick=()=>answer(b,t,btns,hb);return b});
+  const hb=add('button','Підказка','hint');
+  hb.onclick=()=>{used=true;hb.disabled=true;hb.textContent=''+x.h};
+}
+function answer(b,t,btns,hb){
+  const x=list[i], right=t===x.a[0];
+  btns.forEach(e=>{e.disabled=true;if(e.textContent===x.a[0])e.className='ok'});
+  if(right)score+=used?1:2;else b.className='bad';
+  hb.hidden=true;
+  add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r);
+  const n=add('button',i+1<list.length?'Далі':'Отримати подарунок','main');
+  n.onclick=()=>++i<list.length?show():finish();
+  n.scrollIntoView({block:'nearest'});
+}
+const KEY='gifts';
+const owned=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
+const keep=f=>{try{localStorage.setItem(KEY,JSON.stringify([...new Set([...owned(),f])]))}catch{}};
+function gifts(limit){
+  // ліміт фіксується з першим вибором: один подарунок на телефон
+  let saved=0;try{saved=+localStorage.getItem(KEY+'-limit')||0}catch{}
+  const root=$('gifts'), had=owned(), rows=[];
+  let left=Math.max(0,(saved||had.length||limit)-had.length);
+  root.innerHTML='';root.hidden=false;
+  add('h2','Оберіть подарунок','gift',root);
+  const info=add('p','','hint',root);
+  const tell=()=>info.textContent=left?`Можна обрати пісень: ${left}`:'Ваш вибір зроблено. Завантажте пісню.';
+  SONGS.forEach(song=>{
+    const box=add('div','','song',root), mine=had.includes(song.f);
+    add('p',(mine?'✔ Вже у вас: ':'♪ ')+song.t,'',box);
+    const au=add('audio','','',box);au.preload='metadata';
+    ['opus','mp3'].forEach(ext=>add('source','','',au).src=`../music/${song.f}.${ext}`);
+    const listen=add('button','▶ Послухати 30 с','',box), pick=add('button','Обрати','main',box);
+    const row={pick,listen,au,open:false};rows.push(row);
+    listen.onclick=()=>{if(au.paused){rows.forEach(r=>r.au.pause());bg.pause();au.currentTime=0;au.play().catch(()=>{})}else au.pause()};
+    au.onplay=()=>listen.textContent='Зупинити';
+    au.onpause=()=>listen.textContent='▶ Послухати 30 с';
+    au.ontimeupdate=()=>{if(!row.open&&au.currentTime>=30)au.pause()};
+    au.lastChild.onerror=()=>{listen.hidden=pick.hidden=true;add('p','Пісню поки не додано.','',box)};
+    const unlock=()=>{
+      row.open=true;listen.hidden=pick.hidden=true;box.classList.remove('off');au.controls=true;
+      const d=add('a','Завантажити пісню','btn',box);d.download='';
+      const set=()=>d.href=au.currentSrc||`../music/${song.f}.opus`;set();au.addEventListener('loadedmetadata',set);d.onclick=set;
+    };
+    pick.onclick=()=>{
+      if(!pick.dataset.sure){pick.dataset.sure=1;pick.textContent='Точно цю? Натисніть ще раз';return}
+      au.pause();try{if(!saved)localStorage.setItem(KEY+'-limit',saved=limit)}catch{}
+      keep(song.f);unlock();left--;tell();
+      if(!left)lock();
+    };
+    if(mine)unlock();
+  });
+  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=r.listen.disabled=true;r.pick.textContent='Недоступно';r.pick.parentNode.classList.add('off')})}
+  if(!left)lock();
+  if(!SONGS.some(x=>!had.includes(x.f)))left=0;
+  tell();
+  add('button','Грати ще раз','',root).onclick=()=>{rows.forEach(r=>r.au.pause());start()};
+}
+function finish(){
+  screen.innerHTML='';scrollTo(0,0);bg.pause();
+  const max=list.length*2;
+  add('div','','star',add('div','','glow'));add('h1',`${name}, з Різдвом Христовим!`);
+  add('h2',`Ваш результат: ${score} з ${max}`);
+  add('p','«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)');
+  board(list.length,score);
+  const n=score>=max*.75?2:1;
+  $('gifts').hidden=true;
+  const g=add('button','Подарунок','main gift');
+  const again=add('button','Грати ще раз');again.onclick=start;
+  g.onclick=()=>{g.remove();again.remove();gifts(n)};
+}
+$('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'Без звуку':'♪ Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
+start();
+
+// Фон: зорі, Вифлеємська зоря, місто і сніг
+const cv=$('sky'),c=cv.getContext('2d');
+let W,H,stars,flakes;
+const many=(n,f)=>Array.from({length:n},f),R=Math.random;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;
+  stars=many(60,()=>[R()*W,R()*H*.7,R()*1.5+.5,R()*6]);
+  flakes=many(90,()=>[R()*W,R()*H,R()*2.5+1,R()*6])}
+// будинки: [зліва (частка ширини), ширина, висота, купол]
+const town=[[0,.14,45],[.13,.11,70,1],[.23,.16,38],[.38,.1,58],[.47,.18,34,1],[.64,.12,75],[.75,.14,42,1],[.88,.13,60]];
+function bulb(x,y,r,n,t){
+  c.fillStyle=['#ff4d5e','#ffd36b','#4dd17a','#5cc8ff'][n%4];
+  c.globalAlpha=.65+.35*Math.sin(t*3+n*1.7);c.shadowColor=c.fillStyle;c.shadowBlur=10;
+  c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0;c.globalAlpha=1}
+function tree(x,y,h,t){
+  c.fillStyle='#6b4226';c.fillRect(x-h*.05,y-h*.12,h*.1,h*.12);
+  [[.12,.34,.5],[.34,.28,.72],[.56,.21,.9]].forEach(([low,w,top],k)=>{
+    c.fillStyle=['#1f6b45','#268153','#2e9461'][k];c.beginPath();
+    c.moveTo(x,y-h*top);c.lineTo(x+h*w,y-h*low);c.lineTo(x-h*w,y-h*low);c.fill()});
+  [[-.2,.17],[.05,.2],[.22,.16],[-.1,.3],[.14,.38],[-.15,.43],[.03,.49],[-.06,.62],[.1,.59],[0,.74]]
+    .forEach(([dx,dy],n)=>bulb(x+h*dx,y-h*dy,h*.022,n,t));
+  c.fillStyle='#ffd36b';c.beginPath();
+  for(let k=0;k<16;k++){const r=h*(k%2?.03:.09),a=k*Math.PI/8;c.lineTo(x+r*Math.cos(a),y-h*.92+r*Math.sin(a))}
+  c.fill()}
+function draw(t){
+  t/=1000;c.clearRect(0,0,W,H);
+  c.fillStyle='#fff';
+  stars.forEach(([x,y,r,p])=>{c.globalAlpha=.5+.5*Math.sin(t*3+p);c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  c.globalAlpha=.8+.2*Math.sin(t);
+  const sx=W*.14,sy=70;c.strokeStyle=c.fillStyle='#ffd36b';c.shadowColor='#ffd36b';c.shadowBlur=20;c.lineWidth=2;
+  c.beginPath();c.moveTo(sx-22,sy);c.lineTo(sx+22,sy);c.moveTo(sx,sy-22);c.lineTo(sx,sy+55);c.moveTo(sx-13,sy-13);c.lineTo(sx+13,sy+13);c.moveTo(sx+13,sy-13);c.lineTo(sx-13,sy+13);c.stroke();
+  c.beginPath();c.arc(sx,sy,6,0,7);c.fill();c.shadowBlur=0;c.globalAlpha=1;
+  town.forEach(([x,w,h,dome],n)=>{const px=x*W,pw=w*W;c.fillStyle='#050b1c';
+    c.fillRect(px,H-h,pw,h);
+    if(dome){c.beginPath();c.arc(px+pw/2,H-h,pw*.35,Math.PI,0);c.fill()}
+    c.fillStyle='#ffc14d';c.globalAlpha=.75+.25*Math.sin(t*2+n);c.fillRect(px+pw*.4,H-h*.6,6,9);c.globalAlpha=1});
+  const th=W<700?105:230;
+  tree(W-th*.36,H-8,th,t); if(W>=900)tree(th*.36,H-8,th,t);
+  // гірлянда
+  c.strokeStyle='#2f7d5b';c.lineWidth=3;c.beginPath();
+  for(let x=0;x<W;x+=60){c.moveTo(x,0);c.quadraticCurveTo(x+30,18,x+60,0)}c.stroke();
+  for(let x=30,n=0;x<W;x+=30,n++)bulb(x,n%2?9:13,5,n,t);
+  c.fillStyle='#fff';c.globalAlpha=.85;
+  flakes.forEach(f=>{{f[1]+=f[2]*.35;f[0]+=Math.sin(t+f[3])*.3;if(f[1]>H){f[1]=-5;f[0]=R()*W}}
+    c.beginPath();c.arc(f[0],f[1],f[2],0,7);c.fill()});
+  c.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+addEventListener('resize',size);size();draw(0);
+</script></body></html>
