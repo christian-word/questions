@@ -46,7 +46,7 @@ function start(){
   add('div','','star',add('div','','glow'));add('h1','Різдвяна вікторина');
   add('p',(TEST?'Тестовий режим: будь-яка відповідь правильна. ':'')+'Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
   add('p','🎁 А наприкінці на вас чекає подарунок: різдвяна пісня на ваш вибір!','hint');
-  if(TEST){const r=add('button','Скинути позначки');r.onclick=()=>{try{localStorage.removeItem('gifts-test')}catch{}r.textContent='✅ Позначки скинуто'}}
+  if(TEST){const r=add('button','Скинути позначки');r.onclick=()=>{try{localStorage.removeItem('gifts-test');localStorage.removeItem('gifts-test-limit')}catch{}r.textContent='✅ Позначки скинуто'}}
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||'';
   [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
 }
@@ -71,8 +71,11 @@ function answer(b,t,btns,hb){
 const KEY=TEST?'gifts-test':'gifts';
 const owned=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
 const keep=f=>{try{localStorage.setItem(KEY,JSON.stringify([...new Set([...owned(),f])]))}catch{}};
-function gifts(left){
+function gifts(limit){
+  // ліміт фіксується з першим вибором: один подарунок на телефон
+  let saved=0;try{saved=+localStorage.getItem(KEY+'-limit')||0}catch{}
   const root=$('gifts'), had=owned(), rows=[];
+  let left=Math.max(0,(saved||had.length||limit)-had.length);
   root.innerHTML='';root.hidden=false;
   add('h2','🎁 Оберіть подарунок','',root);
   const info=add('p','','hint',root);
@@ -96,11 +99,14 @@ function gifts(left){
     };
     pick.onclick=()=>{
       if(!pick.dataset.sure){pick.dataset.sure=1;pick.textContent='Точно цю? Натисніть ще раз';return}
-      au.pause();keep(song.f);unlock();left--;tell();
-      if(!left)rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=r.listen.disabled=true;r.pick.textContent='🔒 Недоступно';r.pick.parentNode.classList.add('off')});
+      au.pause();try{if(!saved)localStorage.setItem(KEY+'-limit',saved=limit)}catch{}
+      keep(song.f);unlock();left--;tell();
+      if(!left)lock();
     };
     if(mine)unlock();
   });
+  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=r.listen.disabled=true;r.pick.textContent='🔒 Недоступно';r.pick.parentNode.classList.add('off')})}
+  if(!left)lock();
   if(!SONGS.some(x=>!had.includes(x.f)))left=0;
   tell();
   add('button','Грати ще раз','',root).onclick=()=>{rows.forEach(r=>r.au.pause());start()};
@@ -115,7 +121,7 @@ function finish(){
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 Без звуку':'🔊 Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
 if(TEST&&location.search.includes('gifts')){
-  try{localStorage.removeItem('gifts-test')}catch{}
+  try{localStorage.removeItem('gifts-test');localStorage.removeItem('gifts-test-limit')}catch{}
   name='Тест';list=QUESTIONS.slice(0,20);i=list.length;score=list.length*2;finish();
 }else start();
 
