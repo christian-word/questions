@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Різдвяна вікторина</title>
+<style>
+:root{--night:#14284b;--deep:#0c1a36;--snow:#f3f7ff;--gold:#ffd36b;--pine:#2f7d5b;--berry:#b83a4b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--deep),var(--night)) fixed;color:var(--snow);font:18px/1.5 Georgia,serif;text-align:center}
+main{max-width:30rem;margin:auto;padding:1.25rem 1rem 3rem}
+h1{font-size:2.2rem;line-height:1.15;margin:.5rem 0}
+h2{font-size:1.35rem}
+.star{font-size:4.5rem;color:var(--gold);text-shadow:0 0 30px var(--gold)}
+button,input,.btn{display:block;width:100%;margin:.6rem 0;padding:.85rem;font:inherit;border-radius:12px;border:2px solid #7d93bd;background:transparent;color:inherit;text-decoration:none}
+.main{background:var(--gold);border-color:var(--gold);color:var(--deep);font-weight:bold}
+button.ok{background:var(--pine)}button.bad{background:var(--berry)}
+button:disabled{opacity:1}
+#mute{width:auto;margin:0 0 0 auto;padding:.3rem .7rem}
+.hint{color:var(--gold)}
+audio{width:100%;margin-top:.5rem}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<button id="mute">🔊 Звук</button>
+<div id="screen"></div>
+<section id="gifts" hidden></section>
+</main>
+<audio id="bg" loop preload="none"><source src="music/fon.opus"><source src="music/fon.mp3"></audio>
+<script src="questions.js"></script>
+<script>
+const $=id=>document.getElementById(id), screen=$('screen'), bg=$('bg');
+bg.volume=.25;
+let list,i,score,name,used;
+const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
+function add(tag,text,cls,parent=screen){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
+function start(){
+  screen.innerHTML='';$('gifts').hidden=true;
+  add('div','★','star');add('h1','Різдвяна вікторина');
+  add('p',QUESTIONS.length+' питань про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
+  const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||'';
+  add('button','Почати','main').onclick=()=>{name=inp.value.trim()||'Друже';list=mix(QUESTIONS);i=score=0;bg.play().catch(()=>{});show()};
+}
+function show(){
+  const x=list[i];used=false;screen.innerHTML='';scrollTo(0,0);
+  add('p',`Питання ${i+1} з ${list.length}. Балів: ${score}`);
+  add('h2',x.q);
+  const btns=mix(x.a).map(t=>{const b=add('button',t);b.onclick=()=>answer(b,t,btns,hb);return b});
+  const hb=add('button','💡 Підказка','hint');
+  hb.onclick=()=>{used=true;hb.disabled=true;hb.textContent='💡 '+x.h};
+}
+function answer(b,t,btns,hb){
+  const x=list[i], right=t===x.a[0];
+  btns.forEach(e=>{e.disabled=true;if(e.textContent===x.a[0])e.className='ok'});
+  if(right)score+=used?1:2;else b.className='bad';
+  hb.hidden=true;
+  add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r);
+  const n=add('button',i+1<list.length?'Далі':'Отримати подарунок','main');
+  n.onclick=()=>++i<list.length?show():finish();
+  n.scrollIntoView({block:'nearest'});
+}
+function gift(title,file){
+  const box=add('div','','',$('gifts'));
+  add('h2',title,'',box);
+  const au=add('audio','','',box);au.controls=true;au.preload='metadata';
+  au.onplay=()=>bg.pause();
+  ['opus','mp3'].forEach((ext,n)=>{
+    const s=add('source','','',au);s.src=`music/${file}.${ext}`;
+    const a=add('a','Завантажити пісню','btn',box);a.href=s.src;a.download='';a.hidden=true;
+    au.addEventListener('loadedmetadata',()=>{a.hidden=!au.currentSrc.endsWith(ext)});
+    if(n)s.onerror=()=>{au.hidden=true;add('p','Пісню поки не додано.','',box)};
+  });
+}
+function finish(){
+  screen.innerHTML='';scrollTo(0,0);bg.pause();
+  const max=list.length*2;
+  add('div','★','star');add('h1',`${name}, з Різдвом Христовим!`);
+  add('h2',`Ваш результат: ${score} з ${max}`);
+  add('p','«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)');
+  $('gifts').innerHTML='';$('gifts').hidden=false;
+  gift('🎁 Ваш подарунок','podarunok');
+  if(score>=max*.75)gift('🌟 Бонусна пісня','bonus');
+  add('button','Грати ще раз','',$('gifts')).onclick=start;
+}
+$('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 Без звуку':'🔊 Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
+start();
+</script></body></html>
