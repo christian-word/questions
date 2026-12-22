@@ -9,7 +9,9 @@ body{margin:0;min-height:100vh;background:linear-gradient(var(--deep),var(--nigh
 main{max-width:30rem;margin:auto;padding:1.25rem 1rem 8rem}
 h1{font-size:2.2rem;line-height:1.15;margin:.5rem 0}
 h2{font-size:1.35rem}
-.star{font-size:4.5rem;color:var(--gold);text-shadow:0 0 30px var(--gold)}
+.glow{filter:drop-shadow(0 0 14px var(--gold))}
+.star{width:6rem;height:6rem;margin:0 auto;background:var(--gold)}
+.star{clip-path:polygon(50% 0,56% 35%,79% 21%,65% 44%,100% 50%,65% 56%,79% 79%,56% 65%,50% 100%,44% 65%,21% 79%,35% 56%,0 50%,35% 44%,21% 21%,44% 35%)}
 button,input,.btn{display:block;width:100%;margin:.6rem 0;padding:.85rem;font:inherit;border-radius:12px;border:2px solid #7d93bd;background:transparent;color:inherit;text-decoration:none}
 .main{background:var(--gold);border-color:var(--gold);color:var(--deep);font-weight:bold}
 button.ok{background:var(--pine)}button.bad{background:var(--berry)}
@@ -39,7 +41,7 @@ const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)
 function add(tag,text,cls,parent=screen){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
 function start(){
   screen.innerHTML='';$('gifts').hidden=true;
-  add('div','★','star');add('h1','Різдвяна вікторина');
+  add('div','','star',add('div','','glow'));add('h1','Різдвяна вікторина');
   add('p',(TEST?'Тестовий режим: будь-яка відповідь правильна. ':'')+'Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
   add('p','🎁 А наприкінці на вас чекає подарунок: різдвяна пісня!','hint');
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||'';
@@ -78,12 +80,12 @@ function gift(title,file){
 function finish(){
   screen.innerHTML='';scrollTo(0,0);bg.pause();
   const max=list.length*2;
-  add('div','★','star');add('h1',`${name}, з Різдвом Христовим!`);
+  add('div','','star',add('div','','glow'));add('h1',`${name}, з Різдвом Христовим!`);
   add('h2',`Ваш результат: ${score} з ${max}`);
   add('p','«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)');
   $('gifts').innerHTML='';$('gifts').hidden=false;
   gift('🎁 Ваш подарунок','podarunok');
-  if(score>=max*.75)gift('🌟 Бонусна пісня','bonus');
+  if(score>=max*.75)gift('🎶 Бонусна пісня','bonus');
   add('button','Грати ще раз','',$('gifts')).onclick=start;
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 Без звуку':'🔊 Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
