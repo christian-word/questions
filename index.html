@@ -6,7 +6,7 @@
 :root{--night:#14284b;--deep:#0c1a36;--snow:#f3f7ff;--gold:#ffd36b;--pine:#2f7d5b;--berry:#b83a4b}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:linear-gradient(var(--deep),var(--night)) fixed;color:var(--snow);font:18px/1.5 Georgia,serif;text-align:center}
-main{max-width:30rem;margin:auto;padding:1.25rem 1rem 3rem}
+main{max-width:30rem;margin:auto;padding:1.25rem 1rem 8rem}
 h1{font-size:2.2rem;line-height:1.15;margin:.5rem 0}
 h2{font-size:1.35rem}
 .star{font-size:4.5rem;color:var(--gold);text-shadow:0 0 30px var(--gold)}
@@ -17,8 +17,12 @@ button:disabled{opacity:1}
 #mute{width:auto;margin:0 0 0 auto;padding:.3rem .7rem}
 .hint{color:var(--gold)}
 audio{width:100%;margin-top:.5rem}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,p{text-shadow:0 1px 4px #000}
+button{background:#14284bcc}
 [hidden]{display:none!important}
 </style></head><body>
+<canvas id="sky"></canvas>
 <main>
 <button id="mute">🔊 Звук</button>
 <div id="screen"></div>
@@ -30,14 +34,15 @@ audio{width:100%;margin-top:.5rem}
 const $=id=>document.getElementById(id), screen=$('screen'), bg=$('bg');
 bg.volume=.25;
 let list,i,score,name,used;
+const TEST=location.search.includes('test');
 const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
 function add(tag,text,cls,parent=screen){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;parent.append(e);return e}
 function start(){
   screen.innerHTML='';$('gifts').hidden=true;
   add('div','★','star');add('h1','Різдвяна вікторина');
-  add('p',QUESTIONS.length+' питань про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
+  add('p',(TEST?'Тестовий режим: будь-яка відповідь правильна. ':'')+'Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||'';
-  add('button','Почати','main').onclick=()=>{name=inp.value.trim()||'Друже';list=mix(QUESTIONS);i=score=0;bg.play().catch(()=>{});show()};
+  [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
 }
 function show(){
   const x=list[i];used=false;screen.innerHTML='';scrollTo(0,0);
@@ -48,8 +53,8 @@ function show(){
   hb.onclick=()=>{used=true;hb.disabled=true;hb.textContent='💡 '+x.h};
 }
 function answer(b,t,btns,hb){
-  const x=list[i], right=t===x.a[0];
-  btns.forEach(e=>{e.disabled=true;if(e.textContent===x.a[0])e.className='ok'});
+  const x=list[i], right=TEST||t===x.a[0];
+  btns.forEach(e=>{e.disabled=true;if(e.textContent===(TEST?t:x.a[0]))e.className='ok'});
   if(right)score+=used?1:2;else b.className='bad';
   hb.hidden=true;
   add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r);
@@ -82,4 +87,33 @@ function finish(){
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 Без звуку':'🔊 Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
 start();
+
+// Фон: зорі, Вифлеємська зоря, місто і сніг
+const cv=$('sky'),c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,stars,flakes;
+const many=(n,f)=>Array.from({length:n},f),R=Math.random;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;
+  stars=many(60,()=>[R()*W,R()*H*.7,R()*1.5+.5,R()*6]);
+  flakes=many(90,()=>[R()*W,R()*H,R()*2.5+1,R()*6])}
+// будинки: [зліва (частка ширини), ширина, висота, купол]
+const town=[[0,.14,45],[.13,.11,70,1],[.23,.16,38],[.38,.1,58],[.47,.18,34,1],[.64,.12,75],[.75,.14,42,1],[.88,.13,60]];
+function draw(t){
+  t/=1000;c.clearRect(0,0,W,H);
+  c.fillStyle='#fff';
+  stars.forEach(([x,y,r,p])=>{c.globalAlpha=.55+.45*Math.sin(t*1.5+p);c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  c.globalAlpha=.8+.2*Math.sin(t);
+  const sx=W*.14,sy=70;c.strokeStyle=c.fillStyle='#ffd36b';c.shadowColor='#ffd36b';c.shadowBlur=20;c.lineWidth=2;
+  c.beginPath();c.moveTo(sx-22,sy);c.lineTo(sx+22,sy);c.moveTo(sx,sy-22);c.lineTo(sx,sy+55);c.stroke();
+  c.beginPath();c.arc(sx,sy,6,0,7);c.fill();c.shadowBlur=0;c.globalAlpha=1;
+  town.forEach(([x,w,h,dome],n)=>{const px=x*W,pw=w*W;c.fillStyle='#050b1c';
+    c.fillRect(px,H-h,pw,h);
+    if(dome){c.beginPath();c.arc(px+pw/2,H-h,pw*.35,Math.PI,0);c.fill()}
+    c.fillStyle='#ffc14d';c.globalAlpha=.75+.25*Math.sin(t*2+n);c.fillRect(px+pw*.4,H-h*.6,6,9);c.globalAlpha=1});
+  c.fillStyle='#fff';c.globalAlpha=.85;
+  flakes.forEach(f=>{if(!still){f[1]+=f[2]*.35;f[0]+=Math.sin(t+f[3])*.3;if(f[1]>H){f[1]=-5;f[0]=R()*W}}
+    c.beginPath();c.arc(f[0],f[1],f[2],0,7);c.fill()});
+  c.globalAlpha=1;
+  if(!still)requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{size();if(still)draw(0)});size();draw(0);
 </script></body></html>
