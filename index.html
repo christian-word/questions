@@ -114,7 +114,10 @@ function finish(){
   gifts(score>=max*.75?2:1);
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'🔇 Без звуку':'🔊 Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
-start();
+if(TEST&&location.search.includes('gifts')){
+  try{localStorage.removeItem('gifts-test')}catch{}
+  name='Тест';list=QUESTIONS.slice(0,20);i=list.length;score=list.length*2;finish();
+}else start();
 
 // Фон: зорі, Вифлеємська зоря, місто і сніг
 const cv=$('sky'),c=cv.getContext('2d');
