@@ -4,17 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Різдвяні пісні</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0b0f;
-    --bg-elevated: #12141a;
-    --bg-soft: #181b24;
-    --border: rgba(255,255,255,.06);
+    --bg: #0d1a2b;
+    --bg-elevated: #12243a;
+    --bg-soft: rgba(255,255,255,.05);
+    --border: rgba(255,255,255,.08);
     --text: #f2f0eb;
-    --muted: #8b8f9a;
-    --accent: #e8c57a;
+    --muted: #8b93a7;
+    --gold: #e8c57a;
+    --gold-bright: #f5d896;
+    --ice: #7ec8e3;
+    --red: #ff6b6b;
     --accent-soft: rgba(232,197,122,.15);
-    --accent-glow: rgba(232,197,122,.35);
+    --accent-glow: rgba(232,197,122,.45);
     --radius: 14px;
     --radius-sm: 10px;
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -23,7 +29,10 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, #1e3a5f 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 85% 100%, #2a1a3a 0%, transparent 70%),
+      #0d1a2b;
     color: var(--text);
     font: 15px/1.45 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     display: flex;
@@ -33,7 +42,24 @@
     position: relative;
   }
 
-  /* Atmosphere canvas (stars + snow) */
+  /* Aurora breathing layer */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(126,200,227,.14), transparent 42%),
+      radial-gradient(circle at 80% 70%, rgba(232,197,122,.12), transparent 46%),
+      radial-gradient(circle at 50% 90%, rgba(255,107,107,.06), transparent 40%);
+    animation: aurora 18s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes aurora {
+    from { transform: translate(-2%, -1%) scale(1); }
+    to   { transform: translate(2%, 1%) scale(1.08); }
+  }
+
   #sky {
     position: fixed;
     inset: 0;
@@ -41,100 +67,6 @@
     height: 100%;
     pointer-events: none;
     z-index: 0;
-  }
-
-  /* Soft garland line under header */
-  .garland {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 3px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(232,197,122,.15) 8%,
-      rgba(255,180,100,.55) 18%,
-      rgba(232,197,122,.2) 28%,
-      rgba(255,200,120,.6) 40%,
-      rgba(232,197,122,.18) 52%,
-      rgba(255,170,90,.5) 65%,
-      rgba(232,197,122,.22) 78%,
-      rgba(255,190,110,.55) 90%,
-      transparent 100%
-    );
-    opacity: .7;
-    filter: blur(.4px);
-    animation: garland-glow 4.5s ease-in-out infinite alternate;
-  }
-  .garland::before,
-  .garland::after {
-    content: "";
-    position: absolute;
-    top: -2px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #f0d090;
-    box-shadow:
-      0 0 6px 2px rgba(255,200,100,.45),
-      60px 1px 0 0 #e8c57a,
-      60px 1px 8px 2px rgba(255,190,90,.35),
-      130px 0 0 0 #f2d4a0,
-      130px 0 7px 2px rgba(255,210,120,.4),
-      210px -1px 0 0 #e8c57a,
-      210px -1px 6px 2px rgba(255,180,80,.35),
-      290px 1px 0 0 #f0d090,
-      290px 1px 8px 2px rgba(255,200,100,.4),
-      370px 0 0 0 #e8c57a,
-      370px 0 7px 2px rgba(255,190,90,.3),
-      450px -1px 0 0 #f2d4a0,
-      450px -1px 6px 2px rgba(255,210,120,.35),
-      540px 1px 0 0 #e8c57a,
-      540px 1px 8px 2px rgba(255,180,80,.3),
-      630px 0 0 0 #f0d090,
-      630px 0 7px 2px rgba(255,200,100,.35),
-      720px -1px 0 0 #e8c57a,
-      720px -1px 6px 2px rgba(255,190,90,.3),
-      810px 1px 0 0 #f2d4a0,
-      810px 1px 8px 2px rgba(255,210,120,.3),
-      900px 0 0 0 #e8c57a,
-      900px 0 7px 2px rgba(255,180,80,.25);
-    animation: bulb-twinkle 3.2s ease-in-out infinite alternate;
-  }
-  .garland::after {
-    left: 30px;
-    animation-delay: -1.6s;
-    box-shadow:
-      0 0 6px 2px rgba(255,200,100,.4),
-      70px 0 0 0 #f0d090,
-      70px 0 7px 2px rgba(255,210,120,.35),
-      150px 1px 0 0 #e8c57a,
-      150px 1px 6px 2px rgba(255,180,80,.3),
-      230px -1px 0 0 #f2d4a0,
-      230px -1px 8px 2px rgba(255,200,100,.35),
-      320px 0 0 0 #e8c57a,
-      320px 0 7px 2px rgba(255,190,90,.3),
-      410px 1px 0 0 #f0d090,
-      410px 1px 6px 2px rgba(255,210,120,.3),
-      500px -1px 0 0 #e8c57a,
-      500px -1px 8px 2px rgba(255,180,80,.25),
-      590px 0 0 0 #f2d4a0,
-      590px 0 7px 2px rgba(255,200,100,.3),
-      680px 1px 0 0 #e8c57a,
-      680px 1px 6px 2px rgba(255,190,90,.25),
-      770px -1px 0 0 #f0d090,
-      770px -1px 8px 2px rgba(255,210,120,.25),
-      860px 0 0 0 #e8c57a,
-      860px 0 7px 2px rgba(255,180,80,.2);
-  }
-  @keyframes garland-glow {
-    from { opacity: .45; }
-    to   { opacity: .85; }
-  }
-  @keyframes bulb-twinkle {
-    from { opacity: .55; filter: brightness(.85); }
-    to   { opacity: 1; filter: brightness(1.15); }
   }
 
   button {
@@ -153,7 +85,7 @@
     gap: 1.25rem;
     padding: .9rem 1.25rem;
     border-bottom: 1px solid var(--border);
-    background: rgba(10,11,15,.72);
+    background: rgba(13,26,43,.72);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     z-index: 10;
@@ -161,10 +93,19 @@
   }
   header b {
     margin-right: auto;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-family: "Comfortaa", "Inter", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
     letter-spacing: -.01em;
+    background: linear-gradient(90deg, #e8c57a 0%, #fff3d6 45%, #e8c57a 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 200% 100%;
+    animation: shimmer 4.5s linear infinite;
   }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
   .tab {
     color: var(--muted);
     padding: .35rem .15rem;
@@ -174,8 +115,60 @@
   }
   .tab:hover { color: var(--text); }
   .tab.on {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--gold);
+    border-color: var(--gold);
+    text-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* ── Garland: 2 swags with multicolor bulbs ── */
+  .garland {
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 14px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .garland::before,
+  .garland::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    height: 14px;
+    background-repeat: repeat-x;
+    background-size: 120px 14px;
+    animation: garland-sway 5s ease-in-out infinite alternate;
+  }
+  /* Swag 1 — sagging wire + bulbs */
+  .garland::before {
+    background-image:
+      radial-gradient(circle 3.5px at 20px 7px, #ff6b6b 60%, transparent 62%),
+      radial-gradient(circle 3.5px at 50px 9px, #7ec8e3 60%, transparent 62%),
+      radial-gradient(circle 3.5px at 80px 7px, #e8c57a 60%, transparent 62%),
+      radial-gradient(circle 3.5px at 110px 5px, #ff9f68 60%, transparent 62%),
+      radial-gradient(circle 6px at 20px 7px, rgba(255,107,107,.35), transparent 70%),
+      radial-gradient(circle 6px at 50px 9px, rgba(126,200,227,.35), transparent 70%),
+      radial-gradient(circle 6px at 80px 7px, rgba(232,197,122,.35), transparent 70%),
+      radial-gradient(circle 6px at 110px 5px, rgba(255,159,104,.35), transparent 70%);
+    animation-delay: 0s;
+  }
+  /* Swag 2 — offset, different bulbs */
+  .garland::after {
+    background-image:
+      radial-gradient(circle 3px at 10px 5px, #b8e986 60%, transparent 62%),
+      radial-gradient(circle 3px at 40px 8px, #e8c57a 60%, transparent 62%),
+      radial-gradient(circle 3px at 70px 10px, #ff6b6b 60%, transparent 62%),
+      radial-gradient(circle 3px at 100px 7px, #7ec8e3 60%, transparent 62%),
+      radial-gradient(circle 5px at 10px 5px, rgba(184,233,134,.35), transparent 70%),
+      radial-gradient(circle 5px at 40px 8px, rgba(232,197,122,.35), transparent 70%),
+      radial-gradient(circle 5px at 70px 10px, rgba(255,107,107,.35), transparent 70%),
+      radial-gradient(circle 5px at 100px 7px, rgba(126,200,227,.35), transparent 70%);
+    animation-delay: -2.5s;
+    opacity: .85;
+  }
+  @keyframes garland-sway {
+    from { filter: brightness(.85); }
+    to   { filter: brightness(1.25); }
   }
 
   /* ── Main layout ── */
@@ -187,7 +180,7 @@
     z-index: 1;
   }
 
-  /* ── Side panel (cover) ── */
+  /* ── Side panel ── */
   #side {
     display: none;
     width: 38%;
@@ -199,30 +192,31 @@
     text-align: center;
     position: relative;
     background:
-      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(40,50,90,.35), transparent 70%),
-      linear-gradient(180deg, rgba(18,21,42,.55) 0%, transparent 100%);
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(60,90,140,.35), transparent 70%),
+      linear-gradient(180deg, rgba(30,50,90,.45) 0%, transparent 100%);
   }
   #side .cover {
     width: min(100%, 16rem);
     aspect-ratio: 1;
     border-radius: 18px;
     box-shadow:
-      0 0 0 1px rgba(255,255,255,.06),
+      0 0 0 1px rgba(255,255,255,.08),
       0 24px 60px rgba(0,0,0,.55),
       0 0 80px var(--accent-glow);
     margin-bottom: 1.5rem;
     transition: transform .35s ease, box-shadow .35s ease;
   }
   body.playing #side .cover {
-    transform: scale(1.02);
+    transform: scale(1.03) rotate(-1deg);
     box-shadow:
-      0 0 0 1px rgba(255,255,255,.08),
+      0 0 0 1px rgba(255,255,255,.12),
       0 28px 70px rgba(0,0,0,.6),
-      0 0 100px var(--accent-glow);
+      0 0 110px var(--accent-glow);
   }
   #side h2 {
-    font-size: 1.35rem;
-    font-weight: 600;
+    font-family: "Comfortaa", "Inter", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
     letter-spacing: -.02em;
     line-height: 1.3;
     max-width: 16rem;
@@ -240,13 +234,13 @@
     overflow: auto;
     padding: .6rem .7rem 1rem;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,.12) transparent;
+    scrollbar-color: rgba(255,255,255,.14) transparent;
     position: relative;
     z-index: 1;
   }
   section::-webkit-scrollbar { width: 6px; }
   section::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,.12);
+    background: rgba(255,255,255,.14);
     border-radius: 3px;
   }
 
@@ -258,14 +252,18 @@
     padding: .55rem .75rem;
     border-radius: var(--radius-sm);
     text-align: left;
-    transition: background .18s;
+    transition: background .18s, box-shadow .25s;
+    position: relative;
   }
   .tr:hover { background: var(--bg-soft); }
   .tr.now {
     background: var(--accent-soft);
+    box-shadow:
+      inset 0 0 0 1px rgba(232,197,122,.35),
+      0 0 24px rgba(232,197,122,.12);
   }
-  .tr.now .name { color: var(--accent); }
-  .tr.now .num { color: var(--accent); }
+  .tr.now .name { color: var(--gold-bright); }
+  .tr.now .num { color: var(--gold); }
 
   .num {
     width: 1.5rem;
@@ -299,11 +297,13 @@
     place-items: center;
     overflow: hidden;
     flex-shrink: 0;
+    position: relative;
   }
   .cover svg {
-    width: 42%;
+    width: 46%;
     fill: #f3dfae;
-    opacity: .92;
+    opacity: .95;
+    filter: drop-shadow(0 0 4px rgba(232,197,122,.4));
   }
   .cover img {
     width: 100%;
@@ -314,6 +314,16 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 8px;
+    transition: transform .4s ease;
+  }
+  .tr.now .cover {
+    box-shadow: 0 0 0 1px rgba(232,197,122,.5), 0 0 16px rgba(232,197,122,.35);
+  }
+  body.playing .tr.now .cover {
+    animation: spin-slow 12s linear infinite;
+  }
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
   }
 
   .playing .now .num {
@@ -326,9 +336,9 @@
     width: 14px;
     height: 12px;
     background:
-      linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 40% no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 5.5px 100% / 3px 80% no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 11px 100% / 3px 55% no-repeat;
+      linear-gradient(var(--gold), var(--gold)) 0 100% / 3px 40% no-repeat,
+      linear-gradient(var(--gold), var(--gold)) 5.5px 100% / 3px 80% no-repeat,
+      linear-gradient(var(--gold), var(--gold)) 11px 100% / 3px 55% no-repeat;
     animation: eq .55s ease-in-out infinite alternate;
   }
   @keyframes eq {
@@ -338,7 +348,7 @@
 
   /* ── Footer ── */
   footer {
-    background: rgba(14,16,22,.88);
+    background: rgba(13,26,43,.9);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--border);
@@ -375,7 +385,7 @@
     appearance: none;
     height: 4px;
     border-radius: 2px;
-    background: rgba(255,255,255,.12);
+    background: rgba(255,255,255,.14);
     outline: none;
     cursor: pointer;
   }
@@ -384,23 +394,23 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--gold);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 0 10px var(--accent-glow);
     transition: transform .15s;
   }
-  #seek::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  #seek::-webkit-slider-thumb:hover { transform: scale(1.2); }
   #seek::-moz-range-thumb {
     width: 14px;
     height: 14px;
     border: 0;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--gold);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 0 10px var(--accent-glow);
   }
   #seek::-moz-range-track {
     height: 4px;
     border-radius: 2px;
-    background: rgba(255,255,255,.12);
+    background: rgba(255,255,255,.14);
   }
 
   #ctl {
@@ -417,30 +427,46 @@
     display: block;
   }
   #ctl button {
-    opacity: .85;
+    opacity: .8;
     transition: opacity .15s, color .15s, transform .15s;
   }
-  #ctl button:hover { opacity: 1; }
-  #ctl .on { color: var(--accent); opacity: 1; }
+  #ctl button:hover { opacity: 1; transform: translateY(-1px); }
+  #ctl .on { color: var(--gold); opacity: 1; text-shadow: 0 0 10px var(--accent-glow); }
 
   #play {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
-    background: var(--text);
-    color: var(--bg);
+    background: linear-gradient(145deg, #f5d896, #e8a94a);
+    color: #1a1208;
     display: grid;
     place-items: center;
     opacity: 1 !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,.35);
+    box-shadow:
+      0 0 0 6px rgba(232,197,122,.15),
+      0 0 30px rgba(232,197,122,.45),
+      0 8px 24px rgba(0,0,0,.4);
     transition: transform .15s, box-shadow .15s;
+    animation: play-pulse 2.6s ease-in-out infinite;
   }
-  #play:hover {
-    transform: scale(1.06);
-    box-shadow: 0 6px 28px rgba(0,0,0,.4);
+  @keyframes play-pulse {
+    0%,100% {
+      box-shadow:
+        0 0 0 6px rgba(232,197,122,.15),
+        0 0 28px rgba(232,197,122,.4),
+        0 8px 24px rgba(0,0,0,.4);
+    }
+    50% {
+      box-shadow:
+        0 0 0 12px rgba(232,197,122,.07),
+        0 0 46px rgba(232,197,122,.7),
+        0 8px 24px rgba(0,0,0,.4);
+    }
   }
-  #play:active { transform: scale(.97); }
-  #play svg { width: 24px; height: 24px; }
+  body.playing #play { animation-duration: 1.3s; }
+  #play:hover { transform: scale(1.07); }
+  #play:active { transform: scale(.96); }
+  #play svg { width: 26px; height: 26px; }
 
   .video {
     max-width: 44rem;
@@ -451,17 +477,23 @@
     aspect-ratio: 16/9;
     border: 0;
     border-radius: var(--radius);
+    box-shadow: 0 8px 40px rgba(0,0,0,.5), 0 0 40px rgba(232,197,122,.15);
   }
   .video button {
     width: 100%;
     text-align: left;
     padding: 1rem 1.15rem;
-    background: var(--bg-soft);
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     font-weight: 500;
-    transition: background .18s;
+    transition: background .18s, border-color .18s, transform .15s;
   }
-  .video button:hover { background: #1e222c; }
+  .video button:hover {
+    background: rgba(255,255,255,.09);
+    border-color: rgba(232,197,122,.35);
+    transform: translateY(-1px);
+  }
   .empty {
     text-align: center;
     color: var(--muted);
@@ -475,9 +507,7 @@
   }
   @media (max-width: 799px) {
     #ctl { gap: 1.25rem; }
-    #play { width: 48px; height: 48px; }
-    .garland::before,
-    .garland::after { transform: scale(.7); transform-origin: left center; }
+    #play { width: 50px; height: 50px; }
   }
 </style>
 </head>
@@ -485,7 +515,7 @@
 <canvas id="sky"></canvas>
 
 <header>
-  <b>Різдвяні пісні</b>
+  <b>🎄 Різдвяні пісні</b>
   <button class="tab on" data-t="songs">Пісні</button>
   <button class="tab" data-t="videos">Відео</button>
   <div class="garland" aria-hidden="true"></div>
@@ -529,11 +559,11 @@
 <script src="songs.js"></script>
 <script src="videos.js"></script>
 <script>
-/* ── Atmosphere: stars + soft snow ── */
+/* ── Atmosphere: stars + two-layer snow ── */
 (function atmosphere(){
   const c = document.getElementById('sky');
   const ctx = c.getContext('2d');
-  let W, H, stars = [], flakes = [];
+  let W, H, stars = [], bigFlakes = [], smallFlakes = [];
 
   function resize(){
     W = c.width = window.innerWidth;
@@ -543,33 +573,53 @@
   }
 
   function buildStars(){
-    const count = Math.min(90, Math.floor(W * H / 14000));
+    const count = Math.min(110, Math.floor(W * H / 12000));
     stars = Array.from({length: count}, () => ({
       x: Math.random() * W,
       y: Math.random() * H * 0.85,
-      r: Math.random() * 1.1 + 0.3,
-      a: Math.random() * 0.5 + 0.15,
+      r: Math.random() * 1.3 + 0.3,
+      a: Math.random() * 0.55 + 0.2,
       tw: Math.random() * Math.PI * 2,
-      sp: 0.004 + Math.random() * 0.008
+      sp: 0.004 + Math.random() * 0.009
     }));
   }
 
   function buildFlakes(){
-    const count = Math.min(38, Math.floor(W / 28));
-    flakes = Array.from({length: count}, () => ({
+    const bigCount = Math.min(18, Math.floor(W / 70));
+    bigFlakes = Array.from({length: bigCount}, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 1.6 + 0.6,
-      vy: 0.25 + Math.random() * 0.55,
-      vx: (Math.random() - 0.5) * 0.35,
-      a: 0.25 + Math.random() * 0.35
+      r: Math.random() * 2.6 + 2.2,
+      vy: 0.15 + Math.random() * 0.3,
+      vx: (Math.random() - 0.5) * 0.25,
+      a: 0.10 + Math.random() * 0.12
     }));
+    const smallCount = Math.min(60, Math.floor(W / 20));
+    smallFlakes = Array.from({length: smallCount}, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.6 + 0.7,
+      vy: 0.4 + Math.random() * 0.9,
+      vx: (Math.random() - 0.5) * 0.4,
+      a: 0.45 + Math.random() * 0.45
+    }));
+  }
+
+  function drawFlake(f){
+    f.y += f.vy;
+    f.x += f.vx + Math.sin(f.y * 0.01) * 0.18;
+    if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+    if (f.x < -6) f.x = W + 6;
+    if (f.x > W + 6) f.x = -6;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+    ctx.fill();
   }
 
   function draw(){
     ctx.clearRect(0, 0, W, H);
 
-    // stars
     for (const s of stars) {
       s.tw += s.sp;
       const alpha = s.a * (0.55 + 0.45 * Math.sin(s.tw));
@@ -579,18 +629,10 @@
       ctx.fill();
     }
 
-    // soft snow
-    for (const f of flakes) {
-      f.y += f.vy;
-      f.x += f.vx + Math.sin(f.y * 0.01) * 0.15;
-      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
-      if (f.x < -4) f.x = W + 4;
-      if (f.x > W + 4) f.x = -4;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
-      ctx.fill();
-    }
+    // big soft flakes (depth layer)
+    for (const f of bigFlakes) drawFlake(f);
+    // small crisp flakes
+    for (const f of smallFlakes) drawFlake(f);
 
     requestAnimationFrame(draw);
   }
@@ -600,7 +642,7 @@
   draw();
 })();
 
-/* ── Player logic (unchanged) ── */
+/* ── Player logic ── */
 const $=id=>document.getElementById(id), au=$('au');
 let cur=-1,shuffle=false,fails=0;
 const el=(tag,cls,text,parent)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text||'';parent&&parent.append(e);return e};
@@ -610,9 +652,22 @@ const parts=t=>{const m=t.match(/^(.*?)\s*\(([^)]*)\)$/);return m?[m[1],m[2]]:[t
 function cover(box,s){
   box.textContent='';
   let h=0;for(const ch of parts(s.t)[0])h=(h*31+ch.charCodeAt(0))%360;
-  box.style.background=`linear-gradient(145deg,hsl(${h} 42% 30%),hsl(${(h+55)%360} 48% 11%))`;
+  box.style.background=`linear-gradient(145deg,hsl(${h} 45% 34%),hsl(${(h+55)%360} 52% 12%))`;
   if(s.c){el('img','','',box).src=s.c;return}
-  box.innerHTML='<svg viewBox="0 0 100 100"><path d="M50 0l6 35 23-14-14 23 35 6-35 6 14 23-23-14-6 35-6-35-23 14 14-23-35-6 35-6-14-23 23 14z"/></svg>';
+  // Snowflake icon instead of star
+  box.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">
+    <g stroke="#f3dfae" stroke-width="4" stroke-linecap="round" fill="none">
+      <line x1="50" y1="8" x2="50" y2="92"/>
+      <line x1="14" y1="29" x2="86" y2="71"/>
+      <line x1="86" y1="29" x2="14" y2="71"/>
+      <path d="M50 18 L42 26 M50 18 L58 26"/>
+      <path d="M50 82 L42 74 M50 82 L58 74"/>
+      <path d="M22 36 L24 46 M22 36 L32 34"/>
+      <path d="M78 64 L76 54 M78 64 L68 66"/>
+      <path d="M78 36 L76 46 M78 36 L68 34"/>
+      <path d="M22 64 L24 54 M22 64 L32 66"/>
+    </g>
+  </svg>`;
 }
 
 const rows=SONGS.map((s,n)=>{
