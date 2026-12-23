@@ -1,54 +1,418 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Різдвяні пісні</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0e1014;color:#eceae4;font:15px/1.4 "Segoe UI",system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-header{display:flex;gap:1.5rem;align-items:center;padding:.8rem 1.2rem;border-bottom:1px solid #23262d}
-header b{margin-right:auto;font-size:1.05rem}
-.tab{color:#8d9099;padding:.3rem 0;border-bottom:2px solid transparent}.tab.on{color:#fff;border-color:#d9b36c}
-main{flex:1;display:flex;min-height:0}
-#side{display:none;width:40%;padding:2rem;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(#1a2338,#0e1014)}
-#side .cover{width:min(100%,22rem);aspect-ratio:1;border-radius:10px;box-shadow:0 20px 50px #0009;margin-bottom:1.2rem}
-#side h2{font-size:1.4rem}
-section{flex:1;overflow:auto;padding:.5rem}
-.tr{display:flex;align-items:center;gap:.8rem;width:100%;padding:.5rem .7rem;border-radius:8px;text-align:left}
-.tr:hover{background:#1a1d24}.tr.now{background:#1f232c}.now .name{color:#d9b36c}
-.num{width:1.6rem;text-align:right;color:#8d9099}.name{flex:1;min-width:0}
-small,.dur,#time,#dur{color:#8d9099;font-size:.82rem}
-.name small{display:block}
-.cover{display:grid;place-items:center;overflow:hidden}.cover svg{width:45%;fill:#f3dfae;opacity:.9}.cover img{width:100%;height:100%;object-fit:cover}
-.tr .cover{width:2.8rem;height:2.8rem;border-radius:5px;flex:none}
-.playing .now .num{font-size:0}.playing .now .num::after{content:"";display:inline-block;width:12px;height:12px;background:repeating-linear-gradient(90deg,#d9b36c 0 3px,transparent 3px 5px);animation:eq .7s infinite alternate;transform-origin:bottom}
-@keyframes eq{from{transform:scaleY(.3)}}
-footer{background:#161920;border-top:1px solid #262a33;padding:.5rem 1rem calc(.6rem + env(safe-area-inset-bottom))}
-#line{display:flex;align-items:center;gap:.6rem}#seek{flex:1;accent-color:#d9b36c;height:3px}
-#ctl{display:flex;justify-content:center;align-items:center;gap:1.4rem;margin-top:.4rem}
-#ctl svg{width:22px;height:22px;fill:currentColor;display:block}
-#ctl .on{color:#d9b36c}
-#play{width:48px;height:48px;border-radius:50%;background:#eceae4;color:#0e1014;display:grid;place-items:center}
-#title{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.3rem}
-.video{max-width:42rem;margin:0 auto 1rem}.video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
-.video button{width:100%;text-align:left;padding:1rem;background:#1a1d24;border-radius:8px}
-.empty{text-align:center;color:#8d9099;padding:3rem 1rem}
-[hidden]{display:none!important}
-@media(min-width:800px){#side:not([hidden]){display:flex}}
-</style></head><body>
-<header><b>Різдвяні пісні</b><button class="tab on" data-t="songs">Пісні</button><button class="tab" data-t="videos">Відео</button></header>
-<main><aside id="side"><div id="big" class="cover"></div><h2 id="bigT"></h2><small id="bigS"></small></aside>
-<section id="songs"></section><section id="videos" hidden></section></main>
+  :root {
+    --bg: #0a0b0f;
+    --bg-elevated: #12141a;
+    --bg-soft: #181b24;
+    --border: rgba(255,255,255,.06);
+    --text: #f2f0eb;
+    --muted: #8b8f9a;
+    --accent: #e8c57a;
+    --accent-soft: rgba(232,197,122,.15);
+    --accent-glow: rgba(232,197,122,.35);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: .9rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,11,15,.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 10;
+  }
+  header b {
+    margin-right: auto;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .tab {
+    color: var(--muted);
+    padding: .35rem .15rem;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    font-weight: 500;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.on {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel (cover) ── */
+  #side {
+    display: none;
+    width: 38%;
+    max-width: 420px;
+    padding: 2.5rem 2rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(40,50,90,.45), transparent 70%),
+      linear-gradient(180deg, #12152a 0%, var(--bg) 100%);
+  }
+  #side .cover {
+    width: min(100%, 16rem);
+    aspect-ratio: 1;
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.06),
+      0 24px 60px rgba(0,0,0,.55),
+      0 0 80px var(--accent-glow);
+    margin-bottom: 1.5rem;
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  body.playing #side .cover {
+    transform: scale(1.02);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.08),
+      0 28px 70px rgba(0,0,0,.6),
+      0 0 100px var(--accent-glow);
+  }
+  #side h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+    max-width: 16rem;
+  }
+  #side small {
+    display: block;
+    margin-top: .4rem;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+
+  /* ── Track list ── */
+  section {
+    flex: 1;
+    overflow: auto;
+    padding: .6rem .7rem 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.12) transparent;
+  }
+  section::-webkit-scrollbar { width: 6px; }
+  section::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.12);
+    border-radius: 3px;
+  }
+
+  .tr {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    width: 100%;
+    padding: .55rem .75rem;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    transition: background .18s;
+  }
+  .tr:hover { background: var(--bg-soft); }
+  .tr.now {
+    background: var(--accent-soft);
+  }
+  .tr.now .name { color: var(--accent); }
+  .tr.now .num { color: var(--accent); }
+
+  .num {
+    width: 1.5rem;
+    text-align: right;
+    color: var(--muted);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+  }
+  .name small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: .8rem;
+    margin-top: .1rem;
+  }
+  .dur {
+    color: var(--muted);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* Cover (list + big) */
+  .cover {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cover svg {
+    width: 42%;
+    fill: #f3dfae;
+    opacity: .92;
+  }
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tr .cover {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 8px;
+  }
+
+  /* Playing equalizer bars */
+  .playing .now .num {
+    font-size: 0;
+    position: relative;
+  }
+  .playing .now .num::after {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 12px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 40% no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 5.5px 100% / 3px 80% no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 11px 100% / 3px 55% no-repeat;
+    animation: eq .55s ease-in-out infinite alternate;
+  }
+  @keyframes eq {
+    from { background-size: 3px 30%, 3px 55%, 3px 40%; }
+    to   { background-size: 3px 70%, 3px 100%, 3px 65%; }
+  }
+
+  /* ── Footer / player bar ── */
+  footer {
+    background: rgba(14,16,22,.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: .65rem 1.1rem calc(.75rem + var(--safe-b));
+  }
+  #title {
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: .45rem;
+    font-weight: 500;
+    font-size: .95rem;
+  }
+
+  #line {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+  #time, #dur {
+    color: var(--muted);
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    min-width: 2.4rem;
+  }
+  #dur { text-align: right; }
+
+  /* Custom range */
+  #seek {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.12);
+    outline: none;
+    cursor: pointer;
+  }
+  #seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    transition: transform .15s;
+  }
+  #seek::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  #seek::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  #seek::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.12);
+  }
+
+  #ctl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: .55rem;
+  }
+  #ctl svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    display: block;
+  }
+  #ctl button {
+    opacity: .85;
+    transition: opacity .15s, color .15s, transform .15s;
+  }
+  #ctl button:hover { opacity: 1; }
+  #ctl .on { color: var(--accent); opacity: 1; }
+
+  #play {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    display: grid;
+    place-items: center;
+    opacity: 1 !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,.35);
+    transition: transform .15s, box-shadow .15s;
+  }
+  #play:hover {
+    transform: scale(1.06);
+    box-shadow: 0 6px 28px rgba(0,0,0,.4);
+  }
+  #play:active { transform: scale(.97); }
+  #play svg { width: 24px; height: 24px; }
+
+  /* Videos */
+  .video {
+    max-width: 44rem;
+    margin: 0 auto 1.1rem;
+  }
+  .video iframe {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border: 0;
+    border-radius: var(--radius);
+  }
+  .video button {
+    width: 100%;
+    text-align: left;
+    padding: 1rem 1.15rem;
+    background: var(--bg-soft);
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    transition: background .18s;
+  }
+  .video button:hover { background: #1e222c; }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 4rem 1rem;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (min-width: 800px) {
+    #side:not([hidden]) { display: flex; }
+  }
+
+  @media (max-width: 799px) {
+    #ctl { gap: 1.25rem; }
+    #play { width: 48px; height: 48px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <b>Різдвяні пісні</b>
+  <button class="tab on" data-t="songs">Пісні</button>
+  <button class="tab" data-t="videos">Відео</button>
+</header>
+
+<main>
+  <aside id="side">
+    <div id="big" class="cover"></div>
+    <h2 id="bigT"></h2>
+    <small id="bigS"></small>
+  </aside>
+  <section id="songs"></section>
+  <section id="videos" hidden></section>
+</main>
+
 <footer>
-<div id="title">Оберіть пісню</div>
-<div id="line"><span id="time">0:00</span><input id="seek" type="range" min="0" max="100" value="0" aria-label="Позиція"><span id="dur">0:00</span></div>
-<div id="ctl">
-<button id="shuffle" aria-label="Впереміш"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2l-3 4-1.3-1.7L14 6h3zM3 6h5l7 10h2v-3l4 4-4 4v-3h-3L7 8H3zm0 10h4l1.7-2.3L10 15.4 8 18H3z"/></svg></button>
-<button id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-<button id="play" aria-label="Слухати"></button>
-<button id="next" aria-label="Далі"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
-<button id="repeat" aria-label="Повтор"><svg viewBox="0 0 24 24"><path d="M7 6h10V3l5 4-5 4V8H7v4H5V8a2 2 0 012-2zm10 10v-4h2v4a2 2 0 01-2 2H7v3l-5-4 5-4v3z"/></svg></button>
-</div></footer>
+  <div id="title">Оберіть пісню</div>
+  <div id="line">
+    <span id="time">0:00</span>
+    <input id="seek" type="range" min="0" max="100" value="0" aria-label="Позиція">
+    <span id="dur">0:00</span>
+  </div>
+  <div id="ctl">
+    <button id="shuffle" aria-label="Впереміш">
+      <svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2l-3 4-1.3-1.7L14 6h3zM3 6h5l7 10h2v-3l4 4-4 4v-3h-3L7 8H3zm0 10h4l1.7-2.3L10 15.4 8 18H3z"/></svg>
+    </button>
+    <button id="prev" aria-label="Назад">
+      <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+    </button>
+    <button id="play" aria-label="Слухати"></button>
+    <button id="next" aria-label="Далі">
+      <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg>
+    </button>
+    <button id="repeat" aria-label="Повтор">
+      <svg viewBox="0 0 24 24"><path d="M7 6h10V3l5 4-5 4V8H7v4H5V8a2 2 0 012-2zm10 10v-4h2v4a2 2 0 01-2 2H7v3l-5-4 5-4v3z"/></svg>
+    </button>
+  </div>
+</footer>
+
 <audio id="au"></audio>
 <script src="songs.js"></script>
 <script src="videos.js"></script>
@@ -58,58 +422,121 @@ let cur=-1,shuffle=false,fails=0;
 const el=(tag,cls,text,parent)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text||'';parent&&parent.append(e);return e};
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const parts=t=>{const m=t.match(/^(.*?)\s*\(([^)]*)\)$/);return m?[m[1],m[2]]:[t,'']};
-// обкладинка: ваша картинка (поле c у songs.js) або колір із зіркою; версії однієї пісні мають один колір
+
 function cover(box,s){
-  box.textContent='';let h=0;for(const ch of parts(s.t)[0])h=(h*31+ch.charCodeAt(0))%360;
-  box.style.background=`linear-gradient(145deg,hsl(${h} 40% 32%),hsl(${(h+50)%360} 45% 12%))`;
+  box.textContent='';
+  let h=0;for(const ch of parts(s.t)[0])h=(h*31+ch.charCodeAt(0))%360;
+  box.style.background=`linear-gradient(145deg,hsl(${h} 42% 30%),hsl(${(h+55)%360} 48% 11%))`;
   if(s.c){el('img','','',box).src=s.c;return}
   box.innerHTML='<svg viewBox="0 0 100 100"><path d="M50 0l6 35 23-14-14 23 35 6-35 6 14 23-23-14-6 35-6-35-23 14 14-23-35-6 35-6-14-23 23 14z"/></svg>';
 }
+
 const rows=SONGS.map((s,n)=>{
   const [name,ver]=parts(s.t), b=el('button','tr','',$('songs'));
-  el('span','num',n+1,b);cover(el('span','cover','',b),s);
-  const t=el('span','name',name,b);if(ver)el('small','',ver,t);
-  el('span','dur','',b);b.onclick=()=>n===cur?toggle():open(n);return b;
+  el('span','num',n+1,b);
+  cover(el('span','cover','',b),s);
+  const t=el('span','name',name,b);
+  if(ver)el('small','',ver,t);
+  el('span','dur','',b);
+  b.onclick=()=>n===cur?toggle():open(n);
+  return b;
 });
-// тривалість пісень, по одній, щоб не перевантажити телефон
+
+// duration one-by-one
 (function length(n){
-  if(n>=SONGS.length)return;const a=new Audio();a.preload='metadata';
+  if(n>=SONGS.length)return;
+  const a=new Audio();a.preload='metadata';
   a.onloadedmetadata=()=>{rows[n].querySelector('.dur').textContent=fmt(a.duration);length(n+1)};
-  a.onerror=()=>length(n+1);a.src=`music/${SONGS[n].f}.opus`;
+  a.onerror=()=>length(n+1);
+  a.src=`music/${SONGS[n].f}.opus`;
 })(0);
-function show(s){const [name,ver]=parts(s.t);cover($('big'),s);$('bigT').textContent=name;$('bigS').textContent=ver}
+
+function show(s){
+  const [name,ver]=parts(s.t);
+  cover($('big'),s);
+  $('bigT').textContent=name;
+  $('bigS').textContent=ver;
+}
+
 function open(n){
-  cur=(n+SONGS.length)%SONGS.length;const s=SONGS[cur];
-  au.innerHTML='';['opus','mp3'].forEach(x=>el('source','','',au).src=`music/${s.f}.${x}`);
+  cur=(n+SONGS.length)%SONGS.length;
+  const s=SONGS[cur];
+  au.innerHTML='';
+  ['opus','mp3'].forEach(x=>el('source','','',au).src=`music/${s.f}.${x}`);
   au.lastChild.onerror=()=>{$('title').textContent='Не вдалося відкрити: '+s.t;if(++fails<SONGS.length)step(1)};
   au.load();au.play().catch(()=>{});
-  $('title').textContent=s.t;show(s);
+  $('title').textContent=s.t;
+  show(s);
   rows.forEach((r,i)=>r.classList.toggle('now',i===cur));
   rows[cur].scrollIntoView({block:'nearest'});
-  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'Різдвяні пісні'});
+  if('mediaSession' in navigator)
+    navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'Різдвяні пісні'});
 }
+
 function step(d){
-  if(shuffle&&SONGS.length>1){let n;do n=Math.random()*SONGS.length|0;while(n===cur);open(n)}
-  else open(cur<0?0:cur+d);
+  if(shuffle&&SONGS.length>1){
+    let n;do n=Math.random()*SONGS.length|0;while(n===cur);
+    open(n);
+  } else open(cur<0?0:cur+d);
 }
+
 function toggle(){cur<0?step(1):au.paused?au.play():au.pause()}
-function icon(p){$('play').innerHTML=`<svg viewBox="0 0 24 24"><path d="${p?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z'}"/></svg>`;document.body.classList.toggle('playing',p)}
-$('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+
+function icon(p){
+  $('play').innerHTML=`<svg viewBox="0 0 24 24"><path d="${p?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z'}"/></svg>`;
+  document.body.classList.toggle('playing',p);
+}
+
+$('play').onclick=toggle;
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
 $('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').classList.toggle('on',shuffle)};
 $('repeat').onclick=()=>{au.loop=!au.loop;$('repeat').classList.toggle('on',au.loop)};
-au.onplay=()=>{fails=0;icon(true)};au.onpause=()=>icon(false);au.onended=()=>step(1);
-au.ontimeupdate=()=>{$('seek').value=au.currentTime/au.duration*100||0;$('time').textContent=fmt(au.currentTime);$('dur').textContent=fmt(au.duration)};
+
+au.onplay=()=>{fails=0;icon(true)};
+au.onpause=()=>icon(false);
+au.onended=()=>step(1);
+au.ontimeupdate=()=>{
+  $('seek').value=au.currentTime/au.duration*100||0;
+  $('time').textContent=fmt(au.currentTime);
+  $('dur').textContent=fmt(au.duration);
+};
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};
-if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>step(1))}
-// відео
+
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));
+  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));
+}
+
+// videos
 const vids=typeof VIDEOS==='undefined'?[]:VIDEOS;
 if(!vids.length)el('p','empty','Відео скоро з’являться.',$('videos'));
-vids.forEach(v=>{const box=el('div','video','',$('videos')),b=el('button','','▶ '+v.t,box);
-  b.onclick=()=>{au.pause();const f=el('iframe','','',box);f.allow='autoplay; fullscreen';f.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1`;b.disabled=true}});
+vids.forEach(v=>{
+  const box=el('div','video','',$('videos')),
+        b=el('button','','▶ '+v.t,box);
+  b.onclick=()=>{
+    au.pause();
+    const f=el('iframe','','',box);
+    f.allow='autoplay; fullscreen';
+    f.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1`;
+    b.disabled=true;
+  };
+});
+
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-  const v=t.dataset.t==='videos';$('videos').hidden=!v;$('songs').hidden=v;$('side').hidden=v;
-  if(!v)$('videos').querySelectorAll('iframe').forEach(f=>{f.parentNode.firstChild.disabled=false;f.remove()});
+  const v=t.dataset.t==='videos';
+  $('videos').hidden=!v;
+  $('songs').hidden=v;
+  $('side').hidden=v;
+  if(!v)$('videos').querySelectorAll('iframe').forEach(f=>{
+    f.parentNode.firstChild.disabled=false;
+    f.remove();
+  });
 });
-icon(false);if(SONGS.length)show(SONGS[0]);
-</script></body></html>
+
+icon(false);
+if(SONGS.length)show(SONGS[0]);
+</script>
+</body>
+</html>
