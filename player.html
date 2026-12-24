@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Різдвяні пісні">
+<meta property="og:description" content="Слухайте різдвяні пісні онлайн">
+<meta property="og:image" content="https://christian-word.github.io/questions/player-preview.jpg">
+<meta property="og:url" content="https://christian-word.github.io/questions/player.html">
+<meta property="og:type" content="website">
 <title>Різдвяні пісні</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -573,6 +578,7 @@
   <button id="later">Пізніше</button>
 </dialog>
 <script src="songs.js"></script>
+<script src="v2/config.js"></script>
 <script src="videos.js"></script>
 <script>
 /* ── Atmosphere: stars + two-layer snow ── */
@@ -741,6 +747,26 @@ function icon(p){
   document.body.classList.toggle('playing',p);
 }
 
+// звідки прийшли: ?t Telegram, ?v Viber, ?me власник
+const q=new URLSearchParams(location.search);
+const src=q.has('t')?'t':q.has('v')?'v':q.has('me')?'me':'';
+// статистика: випадковий код пристрою, без імені
+let id;
+try{id=localStorage.getItem('quiz-id');if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('quiz-id',id)}}
+catch{id=Date.now().toString(36)}
+function report(song){
+  if(typeof API_URL!=='undefined'&&API_URL)fetch(API_URL,{method:'POST',body:JSON.stringify({type:'player',id,src,song})}).catch(()=>{});
+}
+report();
+// пісня зараховується після 30 секунд справжнього звучання
+let heard=0,last=0,counted=false;
+au.addEventListener('loadstart',()=>{heard=0;last=0;counted=false});
+au.addEventListener('timeupdate',()=>{
+  const d=au.currentTime-last;last=au.currentTime;
+  if(d>0&&d<5)heard+=d;else if(au.currentTime<1&&counted){heard=0;counted=false}
+  if(!counted&&heard>=30&&cur>=0){counted=true;report(SONGS[cur].t)}
+});
+$('quest').querySelector('a').href+=src?'?'+src:'';
 $('play').onclick=toggle;
 $('get').onclick=()=>$('quest').showModal();
 $('later').onclick=()=>$('quest').close();
