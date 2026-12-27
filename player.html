@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta property="og:title" content="Різдвяні пісні">
-<meta property="og:description" content="Слухайте різдвяні пісні онлайн">
+<meta property="og:title" content="Святкові пісні">
+<meta property="og:description" content="Слухайте святкові пісні онлайн">
 <meta property="og:image" content="https://christian-word.github.io/questions/player-preview.jpg">
 <meta property="og:url" content="https://christian-word.github.io/questions/player.html">
 <meta property="og:type" content="website">
-<title>Різдвяні пісні</title>
+<title>Святкові пісні</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -523,14 +523,18 @@
   dialog a { display: block; margin: 1.1rem 0 .4rem; padding: .75rem; border-radius: var(--radius-sm); background: var(--gold); color: #1a1208; font-weight: 600; text-decoration: none; }
   dialog button { color: var(--muted); padding: .5rem 1rem; }
   .video video { display: block; width: 100%; max-height: 70vh; margin-top: .5rem; border-radius: var(--radius); background: #000; }
+  .chips { display: flex; gap: .5rem; padding: .3rem .3rem .6rem; }
+  .chip { padding: .4rem 1rem; border: 1px solid var(--muted); border-radius: 99px; }
+  .chip.on { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  @media (max-width: 480px) { header { gap: .8rem; padding-left: .8rem; padding-right: .8rem; } header b { font-size: .9rem; white-space: nowrap; } }
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 
 <header>
-  <b>🎄 Різдвяні пісні</b>
-  <a id="trip" href="v2/" style="color:var(--gold);text-decoration:none;font-size:.85rem">Подорож</a><button class="tab on" data-t="songs">Пісні</button>
+  <b>🎄 Святкові пісні</b>
+  <a id="trip" href="./" style="color:var(--gold);text-decoration:none;font-size:.85rem">Подорож</a><button class="tab on" data-t="songs">Пісні</button>
   <button class="tab" data-t="videos">Відео</button>
   <div class="garland" aria-hidden="true"></div>
 </header>
@@ -574,11 +578,12 @@
 <dialog id="quest">
   <h3>Завантажити пісню</h3>
   <p>Пройдіть «Різдвяну подорож» і наберіть від 50% балів. Після цього всі пісні можна завантажувати.</p>
-  <a href="https://christian-word.github.io/questions/v2/" target="_blank" rel="noopener">Вирушити в подорож</a>
+  <a href="https://christian-word.github.io/questions/" target="_blank" rel="noopener">Вирушити в подорож</a>
   <button id="later">Пізніше</button>
 </dialog>
 <script src="songs.js"></script>
-<script src="v2/config.js"></script>
+<script src="songs2.js"></script>
+<script src="config.js"></script>
 <script src="videos.js"></script>
 <script>
 /* ── Atmosphere: stars + two-layer snow ── */
@@ -692,24 +697,42 @@ function cover(box,s){
   </svg>`;
 }
 
-const rows=SONGS.map((s,n)=>{
-  const [name,ver]=parts(s.t), b=el('button','tr','',$('songs'));
-  el('span','num',n+1,b);
-  cover(el('span','cover','',b),s);
-  const t=el('span','name',name,b);
-  if(ver)el('small','',ver,t);
-  el('span','dur','',b);
-  b.onclick=()=>n===cur?toggle():open(n);
-  return b;
-});
-
-(function length(n){
-  if(n>=SONGS.length)return;
-  const a=new Audio();a.preload='metadata';
-  a.onloadedmetadata=()=>{rows[n].querySelector('.dur').textContent=fmt(a.duration);length(n+1)};
-  a.onerror=()=>length(n+1);
-  a.src=`music/${SONGS[n].f}.opus`;
-})(0);
+// плейлисти: назва, список пісень, папка з файлами
+const PLAYLISTS=[
+  {n:'Святкові',list:SONGS,dir:'music'},
+  {n:'Нові',list:typeof SONGS2==='undefined'?[]:SONGS2,dir:'music2'}
+];
+// VIEW показаний на екрані, PLAY той, що звучить
+let VIEW=PLAYLISTS[0], PLAY=VIEW, LIST=PLAY.list, DIR=PLAY.dir, rows=[], turn=0;
+const mark=()=>rows.forEach((r,i)=>r.classList.toggle('now',VIEW===PLAY&&i===cur));
+function build(k){
+  VIEW=PLAYLISTS[k];const box=$('songs'), my=++turn;box.textContent='';
+  const chips=el('div','chips','',box);
+  PLAYLISTS.forEach((x,i)=>{el('button',x===VIEW?'chip on':'chip',x.n,chips).onclick=()=>build(i)});
+  if(!VIEW.list.length)el('p','empty','Пісні скоро з’являться.',box);
+  rows=VIEW.list.map((s,n)=>{
+    const [name,ver]=parts(s.t), b=el('button','tr','',box);
+    el('span','num',n+1,b);
+    cover(el('span','cover','',b),s);
+    const t=el('span','name',name,b);
+    if(ver)el('small','',ver,t);
+    el('span','dur','',b);
+    b.onclick=()=>{
+      if(VIEW===PLAY&&n===cur)return toggle();
+      PLAY=VIEW;LIST=PLAY.list;DIR=PLAY.dir;open(n);
+    };
+    return b;
+  });
+  mark();
+  const view=VIEW, shown=rows;
+  (function length(n){
+    if(my!==turn||n>=view.list.length)return;
+    const a=new Audio();a.preload='metadata';
+    a.onloadedmetadata=()=>{shown[n].querySelector('.dur').textContent=fmt(a.duration);length(n+1)};
+    a.onerror=()=>length(n+1);
+    a.src=`${view.dir}/${view.list[n].f}.opus`;
+  })(0);
+}
 
 function show(s){
   const [name,ver]=parts(s.t);
@@ -719,23 +742,23 @@ function show(s){
 }
 
 function open(n){
-  cur=(n+SONGS.length)%SONGS.length;
-  const s=SONGS[cur];
+  cur=(n+LIST.length)%LIST.length;
+  const s=LIST[cur];
   au.innerHTML='';
-  ['opus','mp3'].forEach(x=>el('source','','',au).src=`music/${s.f}.${x}`);
-  au.lastChild.onerror=()=>{$('title').textContent='Не вдалося відкрити: '+s.t;if(++fails<SONGS.length)step(1)};
+  ['opus','mp3'].forEach(x=>el('source','','',au).src=`${DIR}/${s.f}.${x}`);
+  au.lastChild.onerror=()=>{$('title').textContent='Не вдалося відкрити: '+s.t;if(++fails<LIST.length)step(1)};
   au.load();au.play().catch(()=>{});
   $('title').textContent=s.t;
   show(s);
-  rows.forEach((r,i)=>r.classList.toggle('now',i===cur));
-  rows[cur].scrollIntoView({block:'nearest'});
+  mark();
+  rows[cur]&&VIEW===PLAY&&rows[cur].scrollIntoView({block:'nearest'});
   if('mediaSession' in navigator)
-    navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'Різдвяні пісні'});
+    navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'Святкові пісні'});
 }
 
 function step(d){
-  if(shuffle&&SONGS.length>1){
-    let n;do n=Math.random()*SONGS.length|0;while(n===cur);
+  if(shuffle&&LIST.length>1){
+    let n;do n=Math.random()*LIST.length|0;while(n===cur);
     open(n);
   } else open(cur<0?0:cur+d);
 }
@@ -764,7 +787,7 @@ au.addEventListener('loadstart',()=>{heard=0;last=0;counted=false});
 au.addEventListener('timeupdate',()=>{
   const d=au.currentTime-last;last=au.currentTime;
   if(d>0&&d<5)heard+=d;else if(au.currentTime<1&&counted){heard=0;counted=false}
-  if(!counted&&heard>=30&&cur>=0){counted=true;report(SONGS[cur].t)}
+  if(!counted&&heard>=30&&cur>=0){counted=true;report(LIST[cur].t)}
 });
 $('quest').querySelector('a').href+=src?'?'+src:'';
 $('trip').href+=src?'?'+src:'';
@@ -774,7 +797,7 @@ const unlocked=()=>{try{return localStorage.getItem('quiz-unlocked')==='1'||(JSO
 $('get').onclick=()=>{
   if(!unlocked())return $('quest').showModal();
   if(cur<0)return toggle();
-  const a=el('a','','',document.body);a.href=au.currentSrc||`music/${SONGS[cur].f}.opus`;a.download='';a.click();a.remove();
+  const a=el('a','','',document.body);a.href=au.currentSrc||`${DIR}/${LIST[cur].f}.opus`;a.download='';a.click();a.remove();
 };
 $('later').onclick=()=>$('quest').close();
 $('prev').onclick=()=>step(-1);
@@ -845,7 +868,8 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 });
 
 icon(false);
-if(SONGS.length)show(SONGS[0]);
+build(0);
+if(LIST.length)show(LIST[0]);
 </script>
 </body>
 </html>
