@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Різдвяна вікторина</title>
-<meta property="og:title" content="Різдвяна вікторина">
-<meta property="og:description" content="Випадкові питання про народження Ісуса Христа">
+<title>Різдвяна подорож</title>
+<meta property="og:title" content="Різдвяна подорож">
+<meta property="og:description" content="Перевірте, як ви знаєте історію Різдва">
 <meta property="og:image" content="https://christian-word.github.io/questions/v2/preview1.jpg">
 <meta property="og:url" content="https://christian-word.github.io/questions/v2/">
 <style>
@@ -29,6 +29,7 @@ button{background:#14284bcc}
 .song{border-top:1px solid #7d93bd;padding:.5rem 0}.off{opacity:.45}button:disabled.main{opacity:.7}
 .gift::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:.4em;vertical-align:-.15em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d8344c' d='M2 8h16v11H2zM1 5h18v4H1z'/%3E%3Cpath fill='none' stroke='%23ffd36b' stroke-width='2' d='M10 5v14M10 5C5 5 4 1 7 1s3 4 3 4 0-4 3-4 2 4-3 4'/%3E%3C/svg%3E") center/contain no-repeat}
 [hidden]{display:none!important}
+a.main{color:var(--deep)}
 </style></head><body>
 <canvas id="sky"></canvas>
 <main>
@@ -38,7 +39,7 @@ button{background:#14284bcc}
 </main>
 <audio id="bg" loop preload="none"><source src="../music/fon.opus"><source src="../music/fon.mp3"></audio>
 <script src="../questions.js"></script>
-<script src="../songs.js"></script>
+<script src="../questions2.js"></script>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id), screen=$('screen'), bg=$('bg');
@@ -50,23 +51,32 @@ function load(k){try{return localStorage.getItem(k)}catch{return null}}
 function save(k,v){try{localStorage.setItem(k,v)}catch{}}
 let id=load('quiz-id');
 if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save('quiz-id',id)}
+// звідки прийшли: ?t Telegram, ?v Viber, ?me власник
+const q=new URLSearchParams(location.search);
+const src=q.has('t')?'t':q.has('v')?'v':q.has('me')?'me':'';
 async function board(total,points){
   if(!API_URL)return;
-  const box=add('div');add('h2','Таблиця результатів: '+total+' питань','',box);
+  const box=add('div');add('h2',`${set.n}: результати, ${total} питань`,'',box);
   const info=add('p','Завантаження…','',box);
   try{
-    const d=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({id,name,score:points,total})})).json();
+    const d=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({id,name,score:points,total,src,set:set.n})})).json();
     info.textContent=`Ваше місце: ${d.place} з ${d.count}. Зараховано першу спробу: ${d.score} б.`;
     d.top.forEach((r,n)=>add('div',`${n+1}. ${r.name}: ${r.score}${r.me?' (ви)':''}`,r.me?'hint':'',box));
   }catch{info.textContent='Таблиця зараз недоступна.'}
 }
+// набори запитань: щоб додати третій, допишіть рядок і підключіть файл вище
+const SETS=[
+  {n:'Різдвяні',list:()=>QUESTIONS,about:'про народження Ісуса Христа',greet:'з Різдвом Христовим',verse:'«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)'},
+  {n:'Новий початок',list:()=>typeof QUESTIONS2==='undefined'?[]:QUESTIONS2,about:'про час, прощення та нове життя',greet:'благословенного нового початку',verse:'«Ось, нове все творю!» (Об. 21:5)'}
+];
+let set=SETS[0];
 function start(){
   screen.innerHTML='';$('gifts').hidden=true;
-  add('div','','star',add('div','','glow'));add('h1','Різдвяна вікторина');
-  add('p','Випадкові питання про народження Ісуса Христа. За відповідь 2 бали, з підказкою 1 бал.');
-  add('p','Наберіть половину балів і оберіть пісню, а за 75% дві. Бонус: пройдіть ще раз і зберіть усі різдвяні пісні!','hint gift');
+  add('div','','star',add('div','','glow'));add('h1','Різдвяна подорож');add('p','Перевірте, як ви знаєте історію Різдва','hint');
+  const menu=SETS.map(x=>{const b=add('button',x.n,x===set?'main':'');b.onclick=()=>{set=x;name=inp.value.trim();start()};return b});
+  add('p',`Випадкові питання ${set.about}. За відповідь 2 бали, з підказкою 1 бал.`);
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||load('quiz-name')||'';inp.maxLength=20;
-  [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';if(inp.value.trim())save('quiz-name',name);list=mix(QUESTIONS).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
+  [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';if(inp.value.trim())save('quiz-name',name);list=mix(set.list()).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
 }
 function show(){
   const x=list[i];used=false;screen.innerHTML='';scrollTo(0,0);
@@ -82,80 +92,23 @@ function answer(b,t,btns,hb){
   if(right)score+=used?1:2;else b.className='bad';
   hb.hidden=true;
   add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r);
-  const n=add('button',i+1<list.length?'Далі':'Отримати подарунок','main');
+  const n=add('button',i+1<list.length?'Далі':'Побачити результат','main');
   n.onclick=()=>++i<list.length?show():finish();
   n.scrollIntoView({block:'nearest'});
-}
-const KEY='gifts';
-const owned=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
-const keep=f=>{try{localStorage.setItem(KEY,JSON.stringify([...new Set([...owned(),f])]))}catch{}};
-// статистика отриманих пісень для організатора
-function report(){
-  const titles=SONGS.filter(x=>owned().includes(x.f)).map(x=>x.t);
-  if(API_URL&&titles.length)fetch(API_URL,{method:'POST',body:JSON.stringify({type:'songs',id,name,songs:titles})}).catch(()=>{});
-}
-function gifts(limit){
-  report();
-  // limit: скільки нових пісень можна забрати за це проходження
-  const root=$('gifts'), had=owned(), rows=[];
-  let left=Math.min(limit,SONGS.filter(x=>!had.includes(x.f)).length);
-  root.innerHTML='';root.hidden=false;
-  add('h2','Оберіть подарунок','gift',root);
-  const info=add('p','','hint',root);
-  const tell=()=>{
-    const have=SONGS.filter(x=>owned().includes(x.f)).length;
-    info.textContent=`Ваша колекція: ${have} з ${SONGS.length}. `+(
-      have===SONGS.length?'Вітаємо! Уся різдвяна колекція ваша. Поділіться радістю з друзями!':
-      left?`Можна обрати пісень: ${left}`:
-      limit?'🎄 Бонус: пройдіть ще раз і оберіть наступну пісню!':
-      owned().length?'Наберіть половину балів, щоб обрати нову пісню.':'Слухайте по 40 секунд. Щоб обрати пісню, наберіть половину балів.');
-  };
-  SONGS.forEach(song=>{
-    const box=add('div','','song',root), mine=had.includes(song.f);
-    add('p',(mine?'✔ Вже у вас: ':'♪ ')+song.t,'',box);
-    const au=add('audio','','',box);au.preload='metadata';
-    ['opus','mp3'].forEach(ext=>add('source','','',au).src=`../music/${song.f}.${ext}`);
-    const listen=add('button','▶ Послухати 40 с','',box), pick=add('button','Обрати','main',box);
-    const row={pick,listen,au,open:false};rows.push(row);
-    listen.onclick=()=>{if(au.paused){rows.forEach(r=>r.au.pause());bg.pause();au.currentTime=0;au.play().catch(()=>{})}else au.pause()};
-    au.onplay=()=>listen.textContent='Зупинити';
-    au.onpause=()=>listen.textContent='▶ Послухати 40 с';
-    au.ontimeupdate=()=>{if(!row.open&&au.currentTime>=40)au.pause()};
-    au.lastChild.onerror=()=>{listen.hidden=pick.hidden=true;add('p','Пісню поки не додано.','',box)};
-    const unlock=()=>{
-      row.open=true;listen.hidden=pick.hidden=true;box.classList.remove('off');au.controls=true;
-      const d=add('a','Завантажити пісню','btn',box);d.download='';
-      const set=()=>d.href=au.currentSrc||`../music/${song.f}.opus`;set();au.addEventListener('loadedmetadata',set);d.onclick=set;
-    };
-    pick.onclick=()=>{
-      if(!pick.dataset.sure){pick.dataset.sure=1;pick.textContent='Точно цю? Натисніть ще раз';return}
-      au.pause();
-      keep(song.f);unlock();left--;tell();report();
-      if(!left)lock();
-    };
-    if(mine)unlock();
-  });
-  function lock(){rows.filter(r=>!r.open).forEach(r=>{r.au.pause();r.pick.disabled=true;r.pick.textContent='Ще попереду';
-    // хто вже обрав пісню: інші закриті до наступного вдалого результату
-    if(owned().length){r.listen.disabled=true;r.pick.parentNode.classList.add('off')}})}
-  if(!left)lock();
-  tell();
-  add('button','Пройти ще раз','',root).onclick=()=>{rows.forEach(r=>r.au.pause());start()};
 }
 function finish(){
   screen.innerHTML='';scrollTo(0,0);bg.pause();
   const max=list.length*2;
-  add('div','','star',add('div','','glow'));add('h1',`${name}, з Різдвом Христовим!`);
+  add('div','','star',add('div','','glow'));add('h1',`${name}, ${set.greet}!`);
   add('h2',`Ваш результат: ${score} з ${max}`);
-  add('p','«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)');
+  add('p',set.verse);
   board(list.length,score);
   const n=score>=max*.75?2:score>=max*.5?1:0;
   $('gifts').hidden=true;
-  const has=SONGS.some(x=>owned().includes(x.f));
-  if(!n)add('p','Щоб отримати нову пісню, наберіть хоча б половину балів. Спробуйте ще раз!','hint');
-  const g=add('button',n?'Подарунок':has?'Моя колекція':'Послухати пісні','main gift');
-  const again=add('button','Пройти ще раз');again.onclick=start;
-  g.onclick=()=>{g.remove();again.remove();gifts(n)};
+  if(score>=max*.5){save('quiz-unlocked','1');add('p','Вітаємо! Тепер пісні в плеєрі можна завантажувати.','hint')}
+  else add('p','Щоб завантажувати пісні в плеєрі, наберіть хоча б половину балів.','hint');
+  const a=add('a','♪ Слухати пісні','btn main');a.href='../player.html'+(src?'?'+src:'');
+  add('button','Пройти ще раз').onclick=start;
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'Без звуку':'♪ Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
 start();
