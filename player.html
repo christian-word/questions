@@ -530,7 +530,7 @@
 
 <header>
   <b>🎄 Різдвяні пісні</b>
-  <button class="tab on" data-t="songs">Пісні</button>
+  <a id="trip" href="v2/" style="color:var(--gold);text-decoration:none;font-size:.85rem">Подорож</a><button class="tab on" data-t="songs">Пісні</button>
   <button class="tab" data-t="videos">Відео</button>
   <div class="garland" aria-hidden="true"></div>
 </header>
@@ -572,8 +572,8 @@
 
 <audio id="au"></audio>
 <dialog id="quest">
-  <h3>Цю пісню можна отримати в подарунок!</h3>
-  <p>Пройдіть «Різдвяну подорож», наберіть від 50% балів і оберіть її.</p>
+  <h3>Завантажити пісню</h3>
+  <p>Пройдіть «Різдвяну подорож» і наберіть від 50% балів. Після цього всі пісні можна завантажувати.</p>
   <a href="https://christian-word.github.io/questions/v2/" target="_blank" rel="noopener">Вирушити в подорож</a>
   <button id="later">Пізніше</button>
 </dialog>
@@ -767,8 +767,15 @@ au.addEventListener('timeupdate',()=>{
   if(!counted&&heard>=30&&cur>=0){counted=true;report(SONGS[cur].t)}
 });
 $('quest').querySelector('a').href+=src?'?'+src:'';
+$('trip').href+=src?'?'+src:'';
 $('play').onclick=toggle;
-$('get').onclick=()=>$('quest').showModal();
+// скачування відкривається після тесту (або тим, хто вже отримав пісню в подарунок)
+const unlocked=()=>{try{return localStorage.getItem('quiz-unlocked')==='1'||(JSON.parse(localStorage.getItem('gifts'))||[]).length>0}catch{return false}};
+$('get').onclick=()=>{
+  if(!unlocked())return $('quest').showModal();
+  if(cur<0)return toggle();
+  const a=el('a','','',document.body);a.href=au.currentSrc||`music/${SONGS[cur].f}.opus`;a.download='';a.click();a.remove();
+};
 $('later').onclick=()=>$('quest').close();
 $('prev').onclick=()=>step(-1);
 $('next').onclick=()=>step(1);
