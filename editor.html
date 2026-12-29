@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактор списку пісень</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,sans-serif;max-width:52rem;margin:auto;padding:1rem}
+button{font:inherit;padding:.4rem .8rem;cursor:pointer}
+.row{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;padding:.5rem;border-bottom:1px solid #8885}
+.row input{flex:1;min-width:14rem;font:inherit;padding:.35rem}
+.row small{flex-basis:100%;opacity:.7}
+.new{background:#2f9e5b22}.lost{background:#d8344c33}
+#bar{position:sticky;top:0;background:Canvas;padding:.5rem 0;border-bottom:2px solid #8885}
+audio{width:100%}
+</style></head><body>
+<h2>Редактор списку пісень</h2>
+<div id="bar">
+<select id="album" style="font:inherit;padding:.35rem">
+  <option value="0">Святкові (music, songs.js)</option>
+  <option value="1">Нові (music2, songs2.js)</option>
+</select>
+<button id="load">Оновити з репозиторію</button>
+<button id="save" disabled>Скачати songs.js</button>
+<div id="info">Натисніть «Оновити з репозиторію».</div>
+<audio id="au" controls hidden></audio>
+</div>
+<div id="list"></div>
+<script>
+const API='https://api.github.com/repos/christian-word/questions/contents/';
+const $=id=>document.getElementById(id);
+const ALBUMS=[{dir:'music',js:'songs.js',name:'SONGS'},{dir:'music2',js:'songs2.js',name:'SONGS2'}];
+let songs=[], files=new Map(), changed=false, A=ALBUMS[0];
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text||'';parent&&parent.append(e);return e};
+async function get(path,raw){
+  const r=await fetch(API+path,{cache:'no-store',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  if(!r.ok)throw new Error(r.status===403||r.status===429?'GitHub тимчасово обмежив запити, спробуйте за годину':'GitHub відповів помилкою '+r.status);
+  return raw?r.text():r.json();
+}
+// назва з імені файлу: без «2-», «3_» на початку
+const title=f=>f.replace(/^\d+\s*[-_.]\s*/,'').replace(/_/g,' ').trim();
+$('album').onchange=()=>{
+  const next=ALBUMS[$('album').value];
+  if(changed&&!confirm('Незбережені зміни буде втрачено. Змінити альбом?')){$('album').value=ALBUMS.indexOf(A);return}
+  A=next;songs=[];files=new Map();changed=false;$('list').textContent='';$('au').pause();$('au').hidden=true;
+  $('save').disabled=true;$('save').textContent='Скачати '+A.js;$('load').click();
+};
+$('load').onclick=async()=>{
+  if(changed&&!confirm('Незбережені зміни буде втрачено. Оновити?'))return;
+  $('info').textContent='Завантаження…';
+  try{
+    const album=A;
+    const [dir,js]=await Promise.all([get(album.dir),get(album.js,true)]);
+    if(album!==A)return;
+    const list=new Function(js+'\nreturn '+album.name+';')();
+    files=new Map();
+    dir.forEach(x=>{const m=x.name.match(/^(.*)\.(opus|mp3)$/i);if(m&&m[1]!=='fon')files.set(m[1],x.download_url)});
+    const known=new Set(list.map(s=>s.f));
+    songs=list.concat([...files.keys()].filter(f=>!known.has(f)).map(f=>({t:title(f),f,isNew:true})));
+    changed=false;$('save').disabled=false;draw();
+  }catch(e){$('info').textContent='Не вдалося прочитати репозиторій: '+e.message}
+};
+function move(i,d){const j=i+d;if(j<0||j>=songs.length)return;[songs[i],songs[j]]=[songs[j],songs[i]];changed=true;draw()}
+function draw(){
+  $('list').textContent='';
+  const count=f=>songs.filter(s=>s.f===f).length;
+  songs.forEach((s,i)=>{
+    const lost=!files.has(s.f), row=el('div','',$('list'));
+    row.className='row'+(lost?' lost':s.isNew?' new':'');
+    el('b',i+1,row);
+    const inp=el('input','',row);inp.value=s.t;inp.oninput=()=>{s.t=inp.value;changed=true};
+    el('button','↑',row).onclick=()=>move(i,-1);
+    el('button','↓',row).onclick=()=>move(i,1);
+    const play=el('button','▶',row);play.disabled=lost;
+    play.onclick=()=>{$('au').hidden=false;$('au').src=files.get(s.f);$('au').play()};
+    el('button','✕',row).onclick=()=>{if(confirm('Прибрати «'+s.t+'» зі списку?')){songs.splice(i,1);changed=true;draw()}};
+    el('small',(lost?'❌ Файлу немає в папці '+A.dir+': ':s.isNew?'🆕 Нова: ':'')+s.f+(count(s.f)>1?' ⚠️ повторюється':''),row);
+  });
+  const n=songs.filter(s=>s.isNew).length, l=songs.filter(s=>!files.has(s.f)).length;
+  $('info').textContent=`Пісень: ${songs.length}. Нових: ${n}. Без файлу: ${l}.`;
+}
+$('save').onclick=()=>{
+  if(songs.some(s=>!s.t.trim()))return alert('Є пісня без назви.');
+  const lines=songs.map(({isNew,...s})=>'  '+JSON.stringify(s));
+  const text="// t — назва пісні, f — ім'я файлу в папці music без розширення\nconst "+A.name+" = [\n"+lines.join(',\n')+'\n];\n';
+  const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));a.download=A.js;a.click();
+  changed=false;
+};
+onbeforeunload=e=>{if(changed)e.preventDefault()};
+</script></body></html>
