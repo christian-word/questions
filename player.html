@@ -527,6 +527,7 @@
   .chip { padding: .4rem 1rem; border: 1px solid var(--muted); border-radius: 99px; }
   .chip.on { background: var(--gold); border-color: var(--gold); color: #1a1208; }
   @media (max-width: 480px) { header { gap: .8rem; padding-left: .8rem; padding-right: .8rem; } header b { font-size: .9rem; white-space: nowrap; } }
+  footer[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -699,11 +700,11 @@ function cover(box,s){
 
 // плейлисти: назва, список пісень, папка з файлами
 const PLAYLISTS=[
-  {n:'Святкові',list:SONGS,dir:'music'},
-  {n:'Нові',list:typeof SONGS2==='undefined'?[]:SONGS2,dir:'music2'}
+  {n:'Різдв’яні',list:SONGS,dir:'music'},
+  {n:'Різдв’яно-Новорічні',list:typeof SONGS2==='undefined'?[]:SONGS2,dir:'music2'}
 ];
 // VIEW показаний на екрані, PLAY той, що звучить
-let VIEW=PLAYLISTS[0], PLAY=VIEW, LIST=PLAY.list, DIR=PLAY.dir, rows=[], turn=0;
+let VIEW=PLAYLISTS[1], PLAY=VIEW, LIST=PLAY.list, DIR=PLAY.dir, rows=[], turn=0;
 const mark=()=>rows.forEach((r,i)=>r.classList.toggle('now',VIEW===PLAY&&i===cur));
 function build(k){
   VIEW=PLAYLISTS[k];const box=$('songs'), my=++turn;box.textContent='';
@@ -860,6 +861,8 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   $('videos').hidden=!v;
   $('songs').hidden=v;
   $('side').hidden=v;
+  document.querySelector('footer').hidden=v;
+  if(v)au.pause();
   if(v)scan();
   else $('videos').querySelectorAll('iframe,video').forEach(f=>{
     f.parentNode.firstChild.disabled=false;
@@ -868,7 +871,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 });
 
 icon(false);
-build(0);
+build(1);
 if(LIST.length)show(LIST[0]);
 </script>
 </body>
