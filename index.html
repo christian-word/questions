@@ -32,6 +32,7 @@ progress{width:100%;height:.5rem;accent-color:var(--gold)}
 button.back{width:auto;margin:1.5rem auto 0;padding:.4rem .9rem;font-size:.85rem;opacity:.8}
 [hidden]{display:none!important}
 a.main{color:var(--deep)}
+a.ref{color:var(--gold);text-decoration:underline}
 </style></head><body>
 <canvas id="sky"></canvas>
 <main>
@@ -56,6 +57,34 @@ if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save('
 // звідки прийшли: ?t Telegram, ?v Viber, ?me власник
 const q=new URLSearchParams(location.search);
 const src=q.has('t')?'t':q.has('v')?'v':q.has('me')?'me':'';
+// посилання на вірші: «Лк. 2:11» відкриває Біблію (переклад Огієнка) на bible.com
+const BOOKS={GEN:'бут буття',EXO:'вих вихід',LEV:'лев левит',NUM:'чис числа',DEU:'повт повторення',JOS:'нав існав навина',JDG:'суд суддів',RUT:'рут',
+'1SA':'1сам 1самуїлова','2SA':'2сам 2самуїлова','1KI':'1цар 1царів','2KI':'2цар 2царів','1CH':'1хр 1хрон 1хронік','2CH':'2хр 2хрон 2хронік',
+EZR:'езд ездри',NEH:'неем неемії',EST:'ест естер',JOB:'йов',PSA:'пс псал псалом псалми псалмів',PRO:'пр прип прит приповісті приповістей притчі',ECC:'екл еккл екклезіяста',SNG:'пісн пісня пісень',
+ISA:'іс ісая ісаї',JER:'єр єрем єремія єремії',LAM:'плач',EZK:'єз єзек єзекіїля',DAN:'дан даниїл даниїла',HOS:'ос осії',JOL:'йоїл йоіл йоїла',AMO:'ам амос амоса',OBA:'овд овдія',JON:'йона йони',
+MIC:'мих михей михея',NAM:'наум наума',HAB:'ав авк авакум авакума',ZEP:'соф софонії',HAG:'ог огія',ZEC:'зах захарія захарії',MAL:'мал малахія малахії',
+MAT:'мт мф мв мат матв матвія',MRK:'мк мр мар марк марка',LUK:'лк лук луки',JHN:'ів ін йн іван івана йоан йоана',ACT:'дії дiї діяння',
+ROM:'рим римлян','1CO':'1кор 1коринтян','2CO':'2кор 2коринтян',GAL:'гал галатів',EPH:'еф ефесян',PHP:'флп фил филп филип филип’ян',COL:'кол колосян',
+'1TH':'1сол 1солунян','2TH':'2сол 2солунян','1TI':'1тим 1тимофія','2TI':'2тим 2тимофія',TIT:'тит тита',PHM:'флм филим филимона',HEB:'євр євреїв',
+JAS:'як якова','1PE':'1пет 1петр 1петра','2PE':'2пет 2петр 2петра','1JN':'1ів 1ін 1йн 1іван 1івана','2JN':'2ів 2ін 2йн 2івана','3JN':'3ів 3ін 3йн 3івана',JUD:'юд юди',REV:'об обʼяв об’яв обʼявлення об’явлення одкр одкровення відкр відкриття'};
+const CODE={};
+for(const k in BOOKS)for(const n of BOOKS[k].split(' '))CODE[n.replace(/[’'ʼ]/g,'')]=k;
+const REF=/(?<![\p{L}\d])((?:[1-3](?:-\p{Ll}{1,2})?\s?)?(?:Іс\.\s?(?=Нав))?\p{Lu}[\p{L}’'ʼ]*)\.?\s*(\d{1,3}):(\d{1,3})(?:\s?[-–—]\s?(\d{1,3})(?![\d:]))?/gu;
+function link(el){
+  const text=el.textContent;let last=0;const out=[];
+  for(const m of text.matchAll(REF)){
+    const code=CODE[m[1].toLowerCase().replace(/-\p{L}+|[\s.’'ʼ]/gu,'')];
+    if(!code)continue;
+    const a=document.createElement('a');a.className='ref';a.textContent=m[0];a.target='_blank';a.rel='noopener';
+    a.href=`https://www.bible.com/uk/bible/186/${code}.${m[2]}.${m[3]}${m[4]?'-'+m[4]:''}`;
+    out.push(text.slice(last,m.index),a);last=m.index+m[0].length;
+    // «Лк. 1:5, 20»: другий вірш того ж розділу
+    const more=text.slice(last).match(/^, (\d{1,3})(?=\s*(?:$|[;,)]))/);
+    if(more){const b=a.cloneNode();b.textContent=more[1];b.href=a.href.replace(/\.[\d-]+$/,'.'+more[1]);out.push(', ',b);last+=more[0].length}
+  }
+  if(out.length)el.replaceChildren(...out,text.slice(last));
+  return el;
+}
 async function board(total,points){
   if(!API_URL)return;
   const box=add('div');add('h2',`${set.n}: результати, ${total} питань`,'',box);
@@ -96,7 +125,7 @@ function answer(b,t,btns,hb){
   btns.forEach(e=>{e.disabled=true;if(e.textContent===x.a[0])e.className='ok'});
   if(right)score+=used?1:2;else b.className='bad';
   hb.hidden=true;
-  add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r);
+  link(add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r));
   const n=add('button',i+1<list.length?'Далі':'Побачити результат','main');
   n.onclick=()=>++i<list.length?show():finish();
   n.scrollIntoView({block:'nearest'});
@@ -106,7 +135,7 @@ function finish(){
   const max=list.length*2;
   add('div','','star',add('div','','glow'));add('h1',`${name}, ${set.greet}!`);
   add('h2',`Ваш результат: ${score} з ${max}`);
-  add('p',set.verse);
+  link(add('p',set.verse));
   board(list.length,score);
   $('gifts').hidden=true;
   if(score>=max*.5){
