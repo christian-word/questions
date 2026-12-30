@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Різдвяна подорож</title>
-<meta property="og:title" content="Різдвяна подорож">
-<meta property="og:description" content="Перевірте, як ви знаєте історію Різдва">
+<title>Новорічна подорож</title>
+<meta property="og:title" content="Новорічна та Різдвяна подорож">
+<meta property="og:description" content="Дві теми запитань: Новий рік та Різдво. Перевірте себе!">
 <meta property="og:image" content="https://christian-word.github.io/questions/preview0.jpg">
 <meta property="og:url" content="https://christian-word.github.io/questions/">
 <style>
@@ -28,6 +28,8 @@ h1,h2,p{text-shadow:0 1px 4px #000}
 button{background:#14284bcc}
 .song{border-top:1px solid #7d93bd;padding:.5rem 0}.off{opacity:.45}button:disabled.main{opacity:.7}
 .gift::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:.4em;vertical-align:-.15em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d8344c' d='M2 8h16v11H2zM1 5h18v4H1z'/%3E%3Cpath fill='none' stroke='%23ffd36b' stroke-width='2' d='M10 5v14M10 5C5 5 4 1 7 1s3 4 3 4 0-4 3-4 2 4-3 4'/%3E%3C/svg%3E") center/contain no-repeat}
+progress{width:100%;height:.5rem;accent-color:var(--gold)}
+button.back{width:auto;margin:1.5rem auto 0;padding:.4rem .9rem;font-size:.85rem;opacity:.8}
 [hidden]{display:none!important}
 a.main{color:var(--deep)}
 </style></head><body>
@@ -66,13 +68,13 @@ async function board(total,points){
 }
 // набори запитань: щоб додати третій, допишіть рядок і підключіть файл вище
 const SETS=[
-  {n:'Різдвяні',list:()=>QUESTIONS,about:'про народження Ісуса Христа',greet:'з Різдвом Христовим',verse:'«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)'},
-  {n:'Новорічні',list:()=>typeof QUESTIONS2==='undefined'?[]:QUESTIONS2,about:'про час, прощення та нове життя',greet:'з Новим роком',verse:'«Ось, нове все творю!» (Об. 21:5)'}
+  {n:'Різдвяні',title:'Різдвяна подорож',intro:'Перевірте, як ви знаєте історію Різдва',list:()=>QUESTIONS,about:'про народження Ісуса Христа',greet:'з Різдвом Христовим',verse:'«Бо сьогодні в Давидовім місті народився для вас Спаситель, Який є Христос Господь» (Лк. 2:11)'},
+  {n:'Новорічні',title:'Новорічна подорож',intro:'Зустрічаймо Новий рік з Божим Словом',list:()=>typeof QUESTIONS2==='undefined'?[]:QUESTIONS2,about:'про час, прощення та нове життя',greet:'з Новим роком',verse:'«Ось, нове все творю!» (Об. 21:5)'}
 ];
-let set=SETS[0];
+let set=SETS[1];
 function start(){
   screen.innerHTML='';$('gifts').hidden=true;
-  add('div','','star',add('div','','glow'));add('h1','Різдвяна подорож');add('p','Перевірте, як ви знаєте історію Різдва','hint');
+  add('div','','star',add('div','','glow'));document.title=set.title;add('h1',set.title);add('p',set.intro,'hint');
   const menu=SETS.map(x=>{const b=add('button',x.n,x===set?'main':'');b.onclick=()=>{set=x;name=inp.value.trim();start()};return b});
   add('p',`Випадкові питання ${set.about}. За відповідь 2 бали, з підказкою 1 бал.`);
   add('p','На вас чекає подарунок: святкові пісні!','hint gift');
@@ -82,10 +84,12 @@ function start(){
 function show(){
   const x=list[i];used=false;screen.innerHTML='';scrollTo(0,0);
   add('p',`Питання ${i+1} з ${list.length}. Балів: ${score}`);
+  const pr=add('progress');pr.max=list.length;pr.value=i;
   add('h2',x.q);
   const btns=mix(x.a).map(t=>{const b=add('button',t);b.onclick=()=>answer(b,t,btns,hb);return b});
   const hb=add('button','Підказка','hint');
   hb.onclick=()=>{used=true;hb.disabled=true;hb.textContent=''+x.h};
+  add('button','← На початок','back').onclick=()=>{if(confirm('Вийти з тесту? Відповіді не збережуться.')){bg.pause();list=null;scrollTo(0,0);start()}};
 }
 function answer(b,t,btns,hb){
   const x=list[i], right=t===x.a[0];
@@ -104,7 +108,6 @@ function finish(){
   add('h2',`Ваш результат: ${score} з ${max}`);
   add('p',set.verse);
   board(list.length,score);
-  const n=score>=max*.75?2:score>=max*.5?1:0;
   $('gifts').hidden=true;
   if(score>=max*.5){
     save('quiz-unlocked','1');add('p','Вітаємо! Усі святкові пісні тепер ваші: слухайте та завантажуйте.','hint');
@@ -114,6 +117,10 @@ function finish(){
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'Без звуку':'♪ Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
 start();
+// музика мовчить, коли вкладку згорнуто
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)bg.pause();else if(list&&i<list.length&&!bg.muted)bg.play().catch(()=>{});
+});
 
 // Фон: зорі, Вифлеємська зоря, місто і сніг
 const cv=$('sky'),c=cv.getContext('2d');
