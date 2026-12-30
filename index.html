@@ -102,7 +102,7 @@ const WISHES=[['Нехай Господь дасть вам нову силу','
 ['Залишайте минуле позаду й прямуйте вперед','Флп. 3:13-14'],['Нехай Господь благословить і береже вас','Чис. 6:24-26']];
 let last=-1;
 function wish(){
-  const box=add('div'),out=add('div','','',box),b=add('button','🎁 Вірш на Новий рік','main',box);
+  const box=add('div'),out=add('div','','',box),b=add('button','📜 Вірш на Новий рік','',box);
   b.onclick=()=>{
     let k;do k=Math.random()*WISHES.length|0;while(k===last);last=k;
     const [w,r]=WISHES[k];out.textContent='';
@@ -175,7 +175,7 @@ function finish(){
     const a=add('a','Отримати подарунок','btn main gift');a.href='player.html'+(src?'?'+src:'');
   }else add('p','Щоб отримати подарунок, наберіть хоча б половину балів. Спробуйте ще раз!','hint');
   const sh=add('button','📤 Поділитися результатом');
-  sh.onclick=()=>share(sh,`Мій результат у вікторині «${set.title}»: ${score} з ${max}. Спробуйте й ви!`);
+  sh.onclick=()=>share(sh,`Мій результат у вікторині «${set.title}»: ${score} з ${max}. Спробуйте й ви, а в подарунок отримайте святкові пісні 🎁`);
   review();
   if(isNY())wish();
   party=performance.now()+8000;
