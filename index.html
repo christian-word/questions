@@ -85,6 +85,38 @@ function link(el){
   if(out.length)el.replaceChildren(...out,text.slice(last));
   return el;
 }
+let wrong=[],party=0;
+const isNY=()=>set===SETS[1];
+async function share(btn,text){
+  const url='https://christian-word.github.io/questions/';
+  try{
+    if(navigator.share)await navigator.share({text,url});
+    else{await navigator.clipboard.writeText(text+' '+url);btn.textContent='Скопійовано ✓'}
+  }catch(e){if(e.name!=='AbortError')btn.textContent='Не вдалося поділитися'}
+}
+// вірші-побажання: [побажання своїми словами, посилання]
+const WISHES=[['Нехай Господь дасть вам нову силу','Іс. 40:31'],['Нехай Бог благословить ваші плани доброю надією','Єр. 29:11'],
+['Довіртеся Господу, і Він вирівняє ваші стежки','Пр. 3:5-6'],['Нехай кожен ранок приносить свіже милосердя','Плач 3:22-23'],
+['Будьте сильні й відважні: Бог з вами','Іс. Нав. 1:9'],['Шукайте найперше Божого Царства','Мт. 6:33'],
+['Нехай цей рік буде увінчаний Божою добрістю','Пс. 65:12'],['Нехай Боже Слово освітлює вашу дорогу','Пс. 119:105'],
+['Залишайте минуле позаду й прямуйте вперед','Флп. 3:13-14'],['Нехай Господь благословить і береже вас','Чис. 6:24-26']];
+let last=-1;
+function wish(){
+  const box=add('div'),out=add('div','','',box),b=add('button','🎁 Вірш на Новий рік','main',box);
+  b.onclick=()=>{
+    let k;do k=Math.random()*WISHES.length|0;while(k===last);last=k;
+    const [w,r]=WISHES[k];out.textContent='';
+    add('h2',w,'',out);link(add('p',r,'',out));
+    const sh=add('button','Поділитися побажанням','',out);sh.onclick=()=>share(sh,`${w} (${r}).`);
+    b.textContent='Інший вірш';party=performance.now()+3000;
+  };
+}
+function review(){
+  if(!wrong.length)return;
+  const box=add('div'),b=add('button',`Повторити помилки: ${wrong.length}`,'',box),out=add('div','','',box);
+  out.hidden=true;b.onclick=()=>out.hidden=!out.hidden;
+  wrong.forEach(x=>{const d=add('div','','song',out);add('p',x.q,'',d);add('p','✔ '+x.a[0],'hint',d);link(add('p',x.r,'',d))});
+}
 async function board(total,points){
   if(!API_URL)return;
   const box=add('div');add('h2',`${set.n}: результати, ${total} питань`,'',box);
@@ -108,7 +140,7 @@ function start(){
   add('p',`Випадкові питання ${set.about}. За відповідь 2 бали, з підказкою 1 бал.`);
   add('p','На вас чекає подарунок: святкові пісні!','hint gift');
   const inp=add('input');inp.placeholder='Ваше ім’я';inp.value=name||load('quiz-name')||'';inp.maxLength=20;
-  [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';if(inp.value.trim())save('quiz-name',name);list=mix(set.list()).slice(0,n);i=score=0;bg.play().catch(()=>{});show()});
+  [10,20].forEach(n=>add('button',`Почати: ${n} питань`,'main').onclick=()=>{name=inp.value.trim()||'Друже';if(inp.value.trim())save('quiz-name',name);list=mix(set.list()).slice(0,n);i=score=0;wrong=[];party=0;bg.play().catch(()=>{});show()});
 }
 function show(){
   const x=list[i];used=false;screen.innerHTML='';scrollTo(0,0);
@@ -123,7 +155,7 @@ function show(){
 function answer(b,t,btns,hb){
   const x=list[i], right=t===x.a[0];
   btns.forEach(e=>{e.disabled=true;if(e.textContent===x.a[0])e.className='ok'});
-  if(right)score+=used?1:2;else b.className='bad';
+  if(right)score+=used?1:2;else{b.className='bad';wrong.push(x)}
   hb.hidden=true;
   link(add('p',(right?'Правильно! ':'Правильна відповідь виділена зеленим. ')+x.r));
   const n=add('button',i+1<list.length?'Далі':'Побачити результат','main');
@@ -142,6 +174,11 @@ function finish(){
     save('quiz-unlocked','1');add('p','Вітаємо! Усі святкові пісні тепер ваші: слухайте та завантажуйте.','hint');
     const a=add('a','Отримати подарунок','btn main gift');a.href='player.html'+(src?'?'+src:'');
   }else add('p','Щоб отримати подарунок, наберіть хоча б половину балів. Спробуйте ще раз!','hint');
+  const sh=add('button','📤 Поділитися результатом');
+  sh.onclick=()=>share(sh,`Мій результат у вікторині «${set.title}»: ${score} з ${max}. Спробуйте й ви!`);
+  review();
+  if(isNY())wish();
+  party=performance.now()+8000;
   add('button','Пройти ще раз').onclick=start;
 }
 $('mute').onclick=()=>{bg.muted=!bg.muted;$('mute').textContent=bg.muted?'Без звуку':'♪ Звук';if(!bg.muted&&list&&i<list.length)bg.play().catch(()=>{})};
@@ -174,14 +211,39 @@ function tree(x,y,h,t){
   c.fillStyle='#ffd36b';c.beginPath();
   for(let k=0;k<16;k++){const r=h*(k%2?.03:.09),a=k*Math.PI/8;c.lineTo(x+r*Math.cos(a),y-h*.92+r*Math.sin(a))}
   c.fill()}
+// годинник: за п’ять дванадцята
+function clock(x,y){
+  c.globalAlpha=1;c.fillStyle='#0c1a36';c.strokeStyle='#ffd36b';c.lineWidth=3;
+  c.beginPath();c.arc(x,y,28,0,7);c.fill();c.stroke();
+  c.beginPath();
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;c.moveTo(x+22*Math.cos(a),y+22*Math.sin(a));c.lineTo(x+25*Math.cos(a),y+25*Math.sin(a))}
+  c.moveTo(x,y);c.lineTo(x-7,y-12);c.moveTo(x,y);c.lineTo(x-10,y-18);c.stroke();
+}
+// салют: рідкий під час тесту, частий на результаті
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sparks=[],next=0;
+function fireworks(t){
+  if(calm)return;
+  if(t>next){
+    next=t+(performance.now()<party?.45:4);
+    const x=W*(.15+R()*.7),y=H*(.12+R()*.3),col=['#ff4d5e','#ffd36b','#4dd17a','#5cc8ff','#e58bff'][R()*5|0];
+    for(let k=0;k<36;k++){const a=k*Math.PI/18,v=1+R()*2;sparks.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:1,col})}
+  }
+  sparks=sparks.filter(p=>p.life>0);
+  sparks.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.dy+=.025;p.life-=.015;c.globalAlpha=Math.max(p.life,0);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,2,0,7);c.fill()});
+  c.globalAlpha=1;
+}
 function draw(t){
   t/=1000;c.clearRect(0,0,W,H);
   c.fillStyle='#fff';
   stars.forEach(([x,y,r,p])=>{c.globalAlpha=.5+.5*Math.sin(t*3+p);c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  if(isNY()){clock(W*.14,75);fireworks(t)}
+  else{
   c.globalAlpha=.8+.2*Math.sin(t);
   const sx=W*.14,sy=70;c.strokeStyle=c.fillStyle='#ffd36b';c.shadowColor='#ffd36b';c.shadowBlur=20;c.lineWidth=2;
   c.beginPath();c.moveTo(sx-22,sy);c.lineTo(sx+22,sy);c.moveTo(sx,sy-22);c.lineTo(sx,sy+55);c.moveTo(sx-13,sy-13);c.lineTo(sx+13,sy+13);c.moveTo(sx+13,sy-13);c.lineTo(sx-13,sy+13);c.stroke();
   c.beginPath();c.arc(sx,sy,6,0,7);c.fill();c.shadowBlur=0;c.globalAlpha=1;
+  }
   town.forEach(([x,w,h,dome],n)=>{const px=x*W,pw=w*W;c.fillStyle='#050b1c';
     c.fillRect(px,H-h,pw,h);
     if(dome){c.beginPath();c.arc(px+pw/2,H-h,pw*.35,Math.PI,0);c.fill()}
